@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell.Io
 import qs.core
-import qs.rootmodules
 
 NButton {
     width: 30
@@ -14,5 +13,5 @@ NButton {
         text: "᎒᎒᎒"
     }
     bgradius: 100
-    onClicked: PanelManager.toggleActivePanel((Globals.settings.layouts[Globals.settings.mode].useLaunchpad ?? false) ? "launchpad" : "appMenu")
+    onClicked: PanelManager.setActivePanel((Globals.settings.layouts[Globals.settings.mode].useLaunchpad ?? false) ? "launchpad" : "appMenu")
 }

@@ -70,7 +70,7 @@ Panel {
                     model: modeObj.modelData[1].bars
                     Rectangle {
                         required property var modelData
-                        radius: console.warn(modelData), 5
+                        radius: 5
                         height: 10
                         color: (Globals.theme.dark ? Qt.lighter : Qt.darker)(modeObj.color, 2)
                         border {

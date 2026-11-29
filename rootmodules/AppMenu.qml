@@ -1,12 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
-import Qt5Compat.GraphicalEffects
 import QtQuick
-import QtQuick.Controls
 import QtCore
 import qs.core
 

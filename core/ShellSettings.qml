@@ -15,8 +15,8 @@ QtObject {
 
     property list<string> _pinnedApps: []
 
-    property string _lastMode: "school"
-    property string mode: "school"
+    property string _lastMode: "normal"
+    property string mode: "normal"
 
     property string theme: Quickshell.shellPath("themes/theme1.json")
 

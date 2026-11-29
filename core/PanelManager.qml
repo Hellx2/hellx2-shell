@@ -9,17 +9,20 @@ Singleton {
     property var panels: ({})
     property string activePanel
 
+    property bool delaying: false
+
     // To prevent the toplevel event from triggering and immediately
     // closing the open panel whenever switching to a different panel.
     Timer {
         id: switchTimer
         interval: 100
-        onTriggered: tlconn.enabled = true
+        onTriggered: root.delaying = false
     }
 
     Connections {
         id: tlconn
         target: ToplevelManager
+        enabled: !root.delaying
         function onActiveToplevelChanged() {
             if (ToplevelManager.activeToplevel != null)
                 root.clearActivePanel();
@@ -32,7 +35,7 @@ Singleton {
 
     function setActivePanel(name: string): bool {
         if (panels.hasOwnProperty(name)) {
-            tlconn.enabled = false;
+            delaying = true;
             activePanel = name;
             switchTimer.running = true;
             return true;
@@ -41,6 +44,8 @@ Singleton {
     }
 
     function toggleActivePanel(name: string): bool {
+        if (delaying)
+            return false;
         if (activePanel == name) {
             activePanel = "";
             return true;

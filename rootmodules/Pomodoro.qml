@@ -1,4 +1,5 @@
 pragma Singleton
+pragma ComponentBehavior: Bound
 
 import Quickshell
 import Quickshell.Io
@@ -23,7 +24,7 @@ Singleton {
     property int breakNumber: 0
     property int longBreakOn: 4
 
-    property string col: isBreak ? Globals.theme.pomodoro_break : Globals.theme.pomodoro_normal
+    property color col: isBreak ? Globals.theme.pomodoro_break : Globals.theme.pomodoro_normal
 
     property bool onTopBar: false
 
@@ -32,14 +33,6 @@ Singleton {
         property alias isBreak: root.isBreak
         property alias breakNumber: root.breakNumber
         property alias countingDown: countdownTimer.running
-    }
-
-    property string notificationText: ""
-
-    Process {
-        id: pomodoroNotification
-        command: ["notify-send", root.isBreak ? `Take a ${root.breakNumber % root.longBreakOn == 0 ? "long" : "short"} break!` : "Back to work!"]
-        running: false
     }
 
     Timer {
@@ -63,7 +56,7 @@ Singleton {
                     root.countdown = root.breakNumber % root.longBreakOn == 0 ? root.longBreak : root.shortBreak;
                 } else
                     root.countdown = root.defaultCountdown;
-                pomodoroNotification.running = true;
+                Quickshell.execDetached(["notify-send", root.isBreak ? `Take a ${root.breakNumber % root.longBreakOn == 0 ? "long" : "short"} break!` : "Back to work!"]);
             }
 
             root.countdownChanged();
@@ -229,7 +222,6 @@ Singleton {
                                 y: playPauseBtn.width * 1 / 4
                             }
                         }
-
                         PauseLine {
                             id: path2
                             index: 1
@@ -278,7 +270,6 @@ Singleton {
         }
     }
 
-    // Pause Button pt. 1
     component PauseLine: ShapePath {
         required property int index
         strokeColor: root.col

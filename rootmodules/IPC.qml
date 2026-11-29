@@ -23,6 +23,9 @@ Singleton {
         function settingsToggle() {
             root.settings_ui.visible = !root.settings_ui.visible;
         }
+        function toggleLauncher() {
+            PanelManager.toggleActivePanel((Globals.settings.layouts[Globals.settings.mode].useLaunchpad ?? false) ? "launchpad" : "appMenu");
+        }
         target: "ui"
     }
 

@@ -5,7 +5,6 @@ import Quickshell.Wayland
 import QtQuick
 
 import qs.core
-import qs.rootmodules
 
 PanelWindow {
     id: root
@@ -35,8 +34,7 @@ PanelWindow {
     property var leftModules: ["clock"]
     property var rightModules: ["clock"]
 
-    WlrLayershell.namespace: "bar"
-    WlrLayershell.layer: AppMenu.showAppMenu ? WlrLayer.Overlay : WlrLayer.Top
+    WlrLayershell.layer: PanelManager.activePanel == "appMenu" ? WlrLayer.Overlay : WlrLayer.Top
 
     required property var modelData
     screen: modelData
@@ -69,7 +67,6 @@ PanelWindow {
 
     Rectangle {
         id: bgrect
-        opacity: 0.9
         anchors.fill: parent
         color: root.bgcolor
         radius: root.radius
@@ -87,23 +84,19 @@ PanelWindow {
             model: root.leftModules
             Loader {
                 required property var modelData
-                source: {
-                    if (typeof modelData == "string") {
-                        return Quickshell.shellPath(root.components[modelData]);
-                    } else {
-                        return Quickshell.shellPath(root.components[modelData["type"]]);
-                    }
-                }
+                source: Quickshell.shellPath(root.components[typeof modelData === "string" ? modelData : modelData["type"]])
                 Component.onCompleted: {
                     if (typeof modelData != "string") {
                         for (let i of Object.entries(modelData.props))
-                            item[i[0]] = i[1];
+                            if (item.hasOwnProperty(i[0]))
+                                item[i[0]] = i[1];
                     }
                     this.anchors.verticalCenter = parent.verticalCenter;
                 }
             }
         }
     }
+
     Row {
         id: right
         anchors.verticalCenter: parent.verticalCenter
