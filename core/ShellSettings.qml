@@ -20,6 +20,11 @@ QtObject {
 
     property string theme: Quickshell.shellPath("themes/theme1.json")
 
+    property int pomodoroDefaultCountdown: 25 * 60
+    property int pomodoroShortBreak: 5 * 60
+    property int pomodoroLongBreak: 15 * 60
+    property int pomodoroLongBreakOn: 4
+
     function getPrimaryScreen() {
         return Quickshell.screens.find(x => x.name == root.primaryScreen) || Quickshell.screens[Quickshell.screens.length - 1];
     }

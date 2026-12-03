@@ -1,4 +1,6 @@
 pragma ComponentBehavior: Bound
+//qmllint disable import
+//qmllint disable uncreatable-type
 import QtQuick
 import Quickshell
 import Quickshell.Io

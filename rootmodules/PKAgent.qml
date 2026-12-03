@@ -1,3 +1,9 @@
+// qmllint disable import
+// qmllint disable uncreatable-type
+
+// NOTE: Reason for the below is constant warnings about AuthFlow being a missing dependency on flow properties.
+
+// qmllint disable unresolved-type
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -84,7 +90,7 @@ PanelWindow {
         horizontalAlignment: TextInput.AlignHCenter
         onAccepted: {
             agent.flow.submit(text);
-            isAuthenticating = true;
+            root.isAuthenticating = true;
         }
         echoMode: agent.flow && agent.flow.responseVisible ? TextInput.Normal : TextInput.Password
         font.letterSpacing: 2.5
@@ -95,8 +101,8 @@ PanelWindow {
         anchors.top: passwordInput.bottom
         anchors.topMargin: 10
         anchors.horizontalCenter: parent.horizontalCenter
-        text: isAuthenticating ? "..." : "Invalid password!"
-        color: isAuthenticating ? Globals.theme.success : Globals.theme.fail
-        visible: isAuthenticating || (agent.flow && agent.flow.failed && !agent.flow.isCompleted)
+        text: root.isAuthenticating ? "..." : "Invalid password!"
+        color: root.isAuthenticating ? Globals.theme.success : Globals.theme.fail
+        visible: root.isAuthenticating || (agent.flow && agent.flow.failed && !agent.flow.isCompleted)
     }
 }

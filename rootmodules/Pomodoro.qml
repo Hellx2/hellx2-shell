@@ -1,12 +1,14 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
+// qmllint disable import
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Shapes
 import QtCore
+// qmllint enable import
 
 import qs.core
 
@@ -15,16 +17,12 @@ Singleton {
     property bool showPomodoro: false
     property bool buttonEnabled: true
 
-    property int defaultCountdown: 25 * 60
-    property int shortBreak: 5 * 60
-    property int longBreak: 15 * 60
-    property int countdown: defaultCountdown
+    property int countdown: Globals.settings.pomodoroDefaultCountdown
 
     property bool isBreak: false
     property int breakNumber: 0
-    property int longBreakOn: 4
 
-    property color col: isBreak ? Globals.theme.pomodoro_break : Globals.theme.pomodoro_normal
+    property color col: Globals.theme["pomodoro_" + (isBreak ? "break" : "normal")]
 
     property bool onTopBar: false
 
@@ -47,27 +45,23 @@ Singleton {
         repeat: true
         onTriggered: {
             root.countdown -= 1;
-            if (root.countdown == 0) {
+            if (root.countdown <= 0) {
                 root.isBreak = !root.isBreak;
-                root.isBreakChanged();
                 if (root.isBreak) {
                     root.breakNumber += 1;
-                    root.breakNumberChanged();
-                    root.countdown = root.breakNumber % root.longBreakOn == 0 ? root.longBreak : root.shortBreak;
+                    root.countdown = Globals.settings["pomodoro" + (root.breakNumber % Globals.settings.pomodoroLongBreakOn == 0 ? "LongBreak" : "ShortBreak")];
                 } else
-                    root.countdown = root.defaultCountdown;
-                Quickshell.execDetached(["notify-send", root.isBreak ? `Take a ${root.breakNumber % root.longBreakOn == 0 ? "long" : "short"} break!` : "Back to work!"]);
+                    root.countdown = Globals.settings.pomodoroDefaultCountdown;
+                Quickshell.execDetached(["notify-send", root.isBreak ? `Take a ${root.breakNumber % Globals.settings.pomodoroLongBreakOn == 0 ? "long" : "short"} break!` : "Back to work!"]);
             }
-
-            root.countdownChanged();
         }
     }
 
-    property var arcWidth: Math.min(root.countdown / (!root.isBreak ? root.defaultCountdown : (root.breakNumber % root.longBreakOn == 0 ? root.longBreak : root.shortBreak)) * 100, 100)
+    property var arcWidth: Math.min(root.countdown / Globals.settings["pomodoro" + (!root.isBreak ? "DefaultCountdown" : (root.breakNumber % Globals.settings.pomodoroLongBreakOn == 0 ? "LongBreak" : "ShortBreak"))] * 100, 100)
 
     LazyLoader {
         active: root.showPomodoro
-        PanelWindow {
+        PanelWindow { // qmllint disable uncreatable-type
             id: panel1
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
             Connections {
@@ -84,11 +78,13 @@ Singleton {
             implicitWidth: 400
             implicitHeight: 500
             color: "transparent"
+            // qmllint disable missing-property
             margins {
                 bottom: 10
                 top: 10
                 right: 10
             }
+            // qmllint enable missing-property
             Rectangle {
                 anchors.fill: parent
                 color: Globals.theme.bgcol
@@ -108,42 +104,30 @@ Singleton {
                 anchors.fill: parent
                 layer.enabled: true
                 layer.samples: 5
-                Shape {
-                    width: 200
-                    height: 200
 
-                    ShapePath {
-                        fillColor: Globals.theme.dark ? Qt.lighter(Globals.theme.bgcol, 1.2) : Qt.darker(Globals.theme.bgcol, 1.2)
-                        strokeWidth: 0
+                Repeater {
+                    model: [[(Globals.theme.dark ? Qt.lighter : Qt.darker)(Globals.theme.bgcol, 1.2), "transparent", 270], ["transparent", root.col, root.arcWidth / 100 * 270]]
+                    Shape {
+                        id: sp
+                        required property var modelData
+                        width: Math.min(panel1.width, panel1.height) / 2
+                        height: Math.min(panel1.width, panel1.height) / 2
 
-                        PathAngleArc {
-                            centerX: panel1.width / 2
-                            centerY: Math.min(panel1.width, panel1.height) / 2
-                            radiusX: Math.min(panel1.width, panel1.height) * 5 / 16
-                            radiusY: radiusX
+                        ShapePath {
+                            fillColor: sp.modelData[0]
+                            strokeColor: sp.modelData[1]
+                            strokeWidth: Math.min(panel1.width, panel1.height) / 20
+                            capStyle: ShapePath.RoundCap
 
-                            startAngle: -225
-                            sweepAngle: 270
-                        }
-                    }
-                }
-                Shape {
-                    width: Math.min(panel1.width / 2, panel1.height / 2)
-                    height: Math.min(panel1.width / 2, panel1.height / 2)
+                            PathAngleArc {
+                                centerX: panel1.width / 2
+                                centerY: Math.min(panel1.width, panel1.height) / 2
+                                radiusX: Math.min(panel1.width, panel1.height) * 5 / 16
+                                radiusY: radiusX
 
-                    ShapePath {
-                        fillColor: "transparent"
-                        strokeColor: root.col
-                        strokeWidth: 1.0 * Math.min(panel1.width / 20, panel1.height / 20)
-                        capStyle: ShapePath.RoundCap
-
-                        PathAngleArc {
-                            centerX: panel1.width / 2
-                            centerY: Math.min(panel1.width, panel1.height) / 2
-                            radiusX: Math.min(panel1.width, panel1.width) * 5 / 16
-                            radiusY: radiusX
-                            startAngle: -225
-                            sweepAngle: root.arcWidth / 100 * 270
+                                startAngle: -225
+                                sweepAngle: sp.modelData[2]
+                            }
                         }
                     }
                 }
@@ -152,45 +136,34 @@ Singleton {
                     anchors.horizontalCenter: parent.horizontalCenter
                     x: 6 / 20 * panel1.width
                     y: 7 / 8 * Math.min(panel1.width / 2, panel1.height / 2)
-
                     width: 4 / 10 * panel1.width
-                    NInput {
-                        text: String(Math.floor(root.countdown / 3600)).padStart(2, 0)
-                        onTextEdited: root.countdown = Number(text) * 3600 + (root.countdown % 3600)
-                        color: root.col
-                        fontSize: 2 / 40 * Math.min(panel1.width, panel1.height)
-                        horizontalAlignment: Text.AlignHCenter
-                        width: timeRow.width / 4
-                    }
-                    NText {
-                        text: ":"
-                        color: root.col
-                        fontSize: 2 / 40 * Math.min(panel1.width, panel1.height)
-                        horizontalAlignment: Text.AlignHCenter
-                        width: timeRow.width / 8
-                    }
-                    NInput {
-                        text: String(Math.floor((root.countdown % 3600) / 60)).padStart(2, 0)
-                        onTextEdited: root.countdown = root.countdown - (root.countdown % 3600) + Number(text) * 60 + (root.countdown % 60)
-                        color: root.col
-                        fontSize: 2 / 40 * Math.min(panel1.width, panel1.height)
-                        horizontalAlignment: Text.AlignHCenter
-                        width: timeRow.width / 4
-                    }
-                    NText {
-                        text: ":"
-                        color: root.col
-                        fontSize: 2 / 40 * Math.min(panel1.width, panel1.height)
-                        horizontalAlignment: Text.AlignHCenter
-                        width: timeRow.width / 8
-                    }
-                    NInput {
-                        text: String(root.countdown % 60).padStart(2, 0)
-                        onTextEdited: root.countdown = root.countdown - (root.countdown % 60) + Number(text)
-                        color: root.col
-                        fontSize: 2 / 40 * Math.min(panel1.width, panel1.height)
-                        horizontalAlignment: Text.AlignHCenter
-                        width: timeRow.width / 4
+
+                    Repeater {
+                        id: timeRep
+                        model: [3600, 60, 1]
+                        Row {
+                            id: trRow
+                            required property int index
+                            required property var modelData
+                            NInput {
+                                text: String(Math.floor((root.countdown % (timeRep.model[trRow.index - 1] ?? Infinity)) / trRow.modelData)).padStart(2, 0)
+                                onTextEdited: root.countdown += text * trRow.modelData + (root.countdown % trRow.modelData) - (root.countdown % (timeRep.model[trRow.index - 1] ?? Infinity))
+                                color: root.col
+                                fontSize: 2 / 40 * Math.min(panel1.width, panel1.height)
+                                horizontalAlignment: Text.AlignHCenter
+                                width: timeRow.width / 4
+                            }
+                            Loader {
+                                active: trRow.index != 2
+                                sourceComponent: NText {
+                                    text: ":"
+                                    color: root.col
+                                    fontSize: 2 / 40 * Math.min(panel1.width, panel1.height)
+                                    horizontalAlignment: Text.AlignHCenter
+                                    width: timeRow.width / 8
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -222,17 +195,27 @@ Singleton {
                                 y: playPauseBtn.width * 1 / 4
                             }
                         }
-                        PauseLine {
-                            id: path2
-                            index: 1
-                        }
-                        PauseLine {
-                            id: path3
-                            index: 2
+
+                        Variants {
+                            id: pauseBtn
+                            model: [1, 2]
+                            ShapePath {
+                                id: pbSp
+                                required property int modelData
+                                strokeColor: root.col
+                                fillColor: root.col
+                                startX: playPauseBtn.width * (1 + modelData * 2) / 8
+                                startY: playPauseBtn.width * 5 / 16
+                                strokeWidth: playPauseBtn.width * 1 / 8
+                                PathLine {
+                                    x: playPauseBtn.width * (1 + pbSp.modelData * 2) / 8
+                                    y: playPauseBtn.width * 3 / 8 + playPauseBtn.width * 5 / 16
+                                }
+                            }
                         }
 
                         Shape {
-                            data: countdownTimer.running ? [path2, path3] : [path1]
+                            data: countdownTimer.running ? pauseBtn.instances : [path1]
                         }
                     }
                     background: Rectangle {
@@ -261,25 +244,10 @@ Singleton {
                         countdownTimer.running = false;
                         root.isBreak = false;
                         root.breakNumber = 0;
-                        //root.countdown = [...root.defaultCountdown];
-                        root.countdown = root.defaultCountdown;
-                        root.countdownChanged();
+                        root.countdown = Globals.settings.pomodoroDefaultCountdown;
                     }
                 }
             }
-        }
-    }
-
-    component PauseLine: ShapePath {
-        required property int index
-        strokeColor: root.col
-        fillColor: root.col
-        startX: playPauseBtn.width * (1 + index * 2) / 8
-        startY: playPauseBtn.width * 5 / 16
-        strokeWidth: playPauseBtn.width * 1 / 8
-        PathLine {
-            x: playPauseBtn.width * (1 + index * 2) / 8
-            y: playPauseBtn.width * 3 / 8 + playPauseBtn.width * 5 / 16
         }
     }
 }
