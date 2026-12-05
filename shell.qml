@@ -18,7 +18,7 @@ import qs.modules
 import qs.rootmodules
 import qs.core
 
-Scope {
+ShellRoot {
     id: root
 
     Binding {

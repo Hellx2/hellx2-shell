@@ -21,13 +21,11 @@ Row {
             values: Globals.settings._pinnedApps
         }
         MouseArea {
-            //bgcolor: modelData
             id: btn
             height: root.height - 2.5
             required property var modelData
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-            width: 25 + indicator.width + 5 //+ (activeWin == -1 ? 0 : txt1.width + 5)
-            //height: 25
+            width: 25 + indicator.width + 5
             property var windows: pinnedApps.values.filter(x => x.appId == modelData)
             property int activeWin: windows.findIndex(x => x.activated)
             Rectangle {
@@ -57,17 +55,8 @@ Row {
                     height: 20
                     mipmap: true
                 }
-                /*NText {
-                    id: txt1
-                    leftPadding: 2.5
-                    text: visible && windows[activeWin].title
-                    visible: activeWin != -1
-                    width: Math.min(implicitWidth, 200)
-                    elide: Text.ElideRight
-                }*/
                 Rectangle {
                     id: indicator
-                    //visible: btn.windows.length > 0
                     anchors.verticalCenter: parent.verticalCenter
                     color: activeWin == -1 ? '#00b0aa' : '#12b0ff'
                     border {
@@ -75,8 +64,6 @@ Row {
                         width: 1
                     }
                     radius: height / 2
-                    //anchors.bottom: parent.bottom
-                    //anchors.right: parent.right
                     height: 14
                     width: children[0].text.length > 1 ? 21 : 14
                     NText {
@@ -93,15 +80,11 @@ Row {
 
     Spacer {
         strokeColor: rep1.model.values.length > 0 ? Globals.theme.spacer : "transparent"
-    } //visible: rep1.model.values.length > 0 }
+    }
 
     Repeater {
         id: rep1
-        model: ScriptModel {
-            values: NiriService.windows.filter(w => NiriService.workspaces[w.workspace_id].is_active && NiriService.workspaces[w.workspace_id].output == QsWindow.window?.screen.name)
-            //&& !Globals.settings._pinnedApps.includes(w.app_id))
-        }
-
+        model: apps
         MouseArea {
             required property var modelData
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
@@ -110,34 +93,27 @@ Row {
             Rectangle {
                 radius: height / 2
                 anchors.fill: parent
-                color: modelData.is_focused ? Globals.theme.active_item : Globals.theme.inactive_item
+                color: modelData.activated ? Globals.theme.active_item : Globals.theme.inactive_item
             }
             onClicked: m => {
                 if (m.button & Qt.LeftButton)
-                    NiriService.focusWindow(modelData.id);
+                    modelData.activate();
                 else if (m.button & Qt.RightButton)
-                    NiriService.closeWindow(modelData.id);
+                    modelData.close();
                 else if (m.button & Qt.MiddleButton) {
-                    if (!Globals.settings._pinnedApps.includes(modelData.app_id))
-                        Globals.settings._pinnedApps.push(modelData.app_id);
+                    if (!Globals.settings._pinnedApps.includes(modelData.appId))
+                        Globals.settings._pinnedApps.push(modelData.appId);
                 }
             }
 
             Image {
                 anchors.centerIn: parent
-                source: Quickshell.iconPath(DesktopEntries.byId(modelData.app_id)?.icon, true)
+                source: Quickshell.iconPath(DesktopEntries.byId(modelData.appId)?.icon, true)
                 width: 20
                 height: 20
                 mipmap: true
+                sourceSize: "20x20"
             }
-            /*NText {
-                 rightPadding: 2.5
-                 leftPadding: 2.5
-                 text: modelData.title
-                 visible: modelData.is_focused
-                 width: Math.min(implicitWidth, 200)
-                 elide: Text.ElideRight
-             }*/
         }
     }
 }
