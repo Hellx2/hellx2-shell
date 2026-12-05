@@ -1,13 +1,11 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.core
 
 Panel {
     id: root
-    panelName: "layoutSwitcher"
-    implicitWidth: 650
-    implicitHeight: 425
+    iwidth: 650
+    iheight: 425
 
     component Mode: Rectangle {
         id: mode
@@ -63,7 +61,7 @@ Panel {
                 required property var modelData
                 text: {
                     let x = modelData[0].replace(/([A-Z])/, " $1").trim();
-                    return `${x[0].toUpperCase()}${x.slice(1)}`
+                    return `${x[0].toUpperCase()}${x.slice(1)}`;
                 }
                 layout: modelData[0]
                 Repeater {

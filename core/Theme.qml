@@ -3,6 +3,8 @@ import QtQuick
 QtObject {
     property bool dark: true
 
+    property color icon_bg_dark: "#252525"
+
     property color fail
     property color success
 

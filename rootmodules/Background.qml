@@ -24,6 +24,7 @@ Variants {
             anchors.fill: parent
             source: Globals.settings.backgroundPath
             fillMode: Image.PreserveAspectCrop
+            asynchronous: true
         }
     }
 }

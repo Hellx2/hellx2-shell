@@ -9,8 +9,6 @@ FloatingWindow {
     implicitWidth: 800
     implicitHeight: 600
 
-    visible: false
-
     color: Globals.theme.bgcol
     title: "Hellx2 Shell - Settings"
 

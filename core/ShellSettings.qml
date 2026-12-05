@@ -63,6 +63,10 @@ QtObject {
             }
         })
 
+    property var extraModules: ({
+            "dock": "rootmodules/Dock.qml"
+        })
+
     /*
 	    */
 }

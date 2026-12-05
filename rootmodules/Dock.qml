@@ -9,7 +9,7 @@ import qs.core
 
 PanelWindow {
     id: root
-    WlrLayershell.layer: Launchpad.showLaunchpad ? WlrLayer.Overlay : WlrLayer.Top
+    WlrLayershell.layer: (Globals.settings.layouts[Globals.settings.mode].useLaunchpad ?? false) ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.namespace: "dock"
     margins.bottom: 10
     margins.top: 10

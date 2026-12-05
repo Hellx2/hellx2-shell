@@ -8,17 +8,17 @@ PanelWindow {
     id: root
     property int bgradius: 10
     property bool ignoreExclusion: true
-    required property string panelName
 
-    visible: PanelManager.activePanel == root.panelName
-
-    Component.onCompleted: PanelManager.register(panelName, this)
+    //Component.onCompleted: PanelManager.register(panelName, this)
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     WlrLayershell.exclusionMode: root.ignoreExclusion ? ExclusionMode.Ignore : ExclusionMode.Normal
     WlrLayershell.layer: WlrLayer.Overlay
 
     implicitHeight: 400
     implicitWidth: 600
+
+    property alias iheight: root.implicitHeight
+    property alias iwidth: root.implicitWidth
 
     property bool fillScreen: false
 

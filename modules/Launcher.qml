@@ -13,5 +13,5 @@ NButton {
         text: "᎒᎒᎒"
     }
     bgradius: 100
-    onClicked: PanelManager.setActivePanel((Globals.settings.layouts[Globals.settings.mode].useLaunchpad ?? false) ? "launchpad" : "appMenu")
+    onClicked: PanelManager.setActivePanel((Globals.currLayout.useLaunchpad ?? false) ? "launchpad" : "appMenu")
 }

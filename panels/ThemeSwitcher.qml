@@ -7,7 +7,6 @@ import qs.rootmodules
 
 Panel {
     id: root
-    panelName: "themeSwitcher"
 
     property var themes: []
 

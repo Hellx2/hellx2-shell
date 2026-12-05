@@ -9,9 +9,8 @@ import qs.core
 
 Panel {
     id: root
-    panelName: "appMenu"
-    implicitWidth: 500
-    implicitHeight: 500
+    iwidth: 500
+    iheight: 500
     anchorLeft: true
     anchorBottom: true
     ignoreExclusion: false

@@ -2,13 +2,16 @@
 //@ pragma UseQApplication
 //@ pragma Env QS_DROP_EXPENSIVE_FONTS = 1
 //@ pragma AppId io.github.hellx2.hellx2shell
+//@ pragma IconTheme Papirus-Dark
 
 pragma ComponentBehavior: Bound
 
+// qmllint disable import
 import QtCore
 import QtQuick
 import Quickshell
 import Quickshell.Io
+// qmllint enable import
 
 //import qs.bars
 import qs.modules
@@ -31,130 +34,43 @@ Scope {
         delayed: false
     }
 
-    property bool loadApp: false
     Timer {
         id: startTimer
         interval: 500
-        running: false
+        running: true
         repeat: false
-        onTriggered: root.loadApp = true
+        onTriggered: appLoader.active = true
     }
 
-    Component.onCompleted: {
-        IPC.initialize = true;
-        IPC.root = root;
-        //ScreenTimeManager.lastTime = Date.now() / 1000;
-        //Globals.mainSettings = JSON.parse(Globals.settingsInst.mainSettings)
-        let a = DesktopEntries.applications;
-        let settings = JSON.parse(persistentSettings.settings);
-        for (let i of Object.entries(settings)) {
-            if (Globals.settings.hasOwnProperty(i[0]))
-                Globals.settings[i[0]] = i[1];
-        }
-        //root.loadApp = true;
-        themeTimer.running = true;
-        //startTimer.running = true;
+    Component.onCompleted: Globals.initialise = true
+
+    Loader {
+        asynchronous: true
+        sourceComponent: Background {}
     }
 
-    Settings {
-        id: persistentSettings
-        property string settings: {
-            let a = Object.getOwnPropertyNames(Globals.settings).filter(x => {
-                return !x.endsWith("Changed") && x != "objectName" && typeof Globals.settings[x] !== "function";
-            });
-
-            let x = {};
-            for (let i of a) {
-                x[i] = Globals.settings[i];
-            }
-
-            return JSON.stringify(x);
-        }
-    }
-
-    Timer {
-        id: themeTimer
-        interval: 400
-        running: false
-        onTriggered: {
-            themeloader.active = true;
-            startTimer.running = true;
-        }
-    }
-
-    LazyLoader {
-        id: themeloader
+    Loader {
+        id: appLoader
         active: false
-        FileView {
-            id: themefile
-            path: Qt.resolvedUrl(Globals.settings.theme)
-            blockLoading: true
-            blockAllReads: true
-            watchChanges: true
-            onLoaded: {
-                let a = JSON.parse(this.text());
-                for (let i of Object.entries(a)) {
-                    if (Globals.theme.hasOwnProperty(i[0]))
-                        Globals.theme[i[0]] = i[1];
-                }
-            }
-            onFileChanged: {
-                let a = JSON.parse(this.text());
-                for (let i of Object.entries(a)) {
-                    if (Globals.theme.hasOwnProperty(i[0]))
-                        Globals.theme[i[0]] = i[1];
-                }
-            }
-        }
-    }
+        sourceComponent: Scope {
+            id: main
 
-    ShellSettings {
-        id: defaultSettings
-    }
-    SettingsUI {
-        id: settingsui
-    }
-    LayoutSwitcher {}
-    Background {
-        id: bg
-    }
-    OSD {
-        id: osd1
-    }
-    ThemeSwitcher {}
-    AutostartApps {}
-    AppMenu {}
-    PowerMenu {}
-    Launchpad {}
-
-    property var default_settings: defaultSettings
-    property var settings_ui: settingsui
-    property var background: bg
-    property var osd: osd1
-
-    property var extraModules: ({
-            "dock": "rootmodules/Dock.qml"
-        })
-
-    LazyLoader {
-        active: root.loadApp
-        Scope {
-            // Preload modules by accessing basic properties
             Component.onCompleted: {
                 IdleManager.running = true;
-                SystemUpdater.updateChecking = true;
+                //SystemUpdater.updateChecking = true;
             }
 
             Variants {
-                model: [...(Globals.settings.layouts[Globals.settings.mode]["extraModules"] ?? [])]
+                model: [...(Globals.currLayout["extraModules"] ?? [])]
                 delegate: Loader {
                     required property var modelData
-                    source: Quickshell.shellPath(root.extraModules[modelData])
+                    asynchronous: true
+                    source: Quickshell.shellPath(Globals.settings.extraModules[modelData])
                 }
             }
 
             Variants {
-                model: Globals.settings.layouts[Globals.settings.mode]["bars"]
+                model: Globals.currLayout["bars"]
                 delegate: Variants {
                     id: v1
                     required property var modelData
@@ -169,8 +85,17 @@ Scope {
                 }
             }
 
-            PKAgent {}
-            NotifyDaemon {}
+            property var coreAsyncModules: ["PKAgent", "NotifyDaemon", "OSD"]
+
+            Variants {
+                model: main.coreAsyncModules
+                delegate: Loader {
+                    required property string modelData
+                    source: Quickshell.shellPath("rootmodules/" + modelData + ".qml")
+                    asynchronous: true
+                    active: true
+                }
+            }
         }
     }
 }

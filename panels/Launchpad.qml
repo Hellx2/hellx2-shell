@@ -8,7 +8,6 @@ import qs.core
 
 Panel {
     id: mainwin
-    panelName: "launchpad"
     fillScreen: true
     onVisibleChanged: mainInput.text = ""
 

@@ -1,16 +1,12 @@
 pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import Quickshell.Widgets
-import QtCore
 import QtQuick
-import QtQuick.Shapes
 import qs.core
 
 Panel {
     id: root
-    panelName: "autostart"
 
     property bool addMode: false
     property var apps: []
@@ -18,15 +14,15 @@ Panel {
 
     Process {
         id: getAutostartItems
-        command: ["find", autostartFolder, "-iname", "*.desktop"]
+        command: ["find", root.autostartFolder, "-iname", "*.desktop"]
         running: true
         stdout: StdioCollector {
             onStreamFinished: {
                 let x = this.text.trim();
                 if (!!x)
-                    apps = x.split("\n");
+                    root.apps = x.split("\n");
                 else
-                    apps = [];
+                    root.apps = [];
             }
         }
     }
@@ -86,7 +82,7 @@ Panel {
 
                 Process {
                     id: addProc
-                    command: ["cp", new URL(StandardPaths.locate(StandardPaths.ApplicationsLocation, lv_rc.modelData?.id + ".desktop")).pathname, autostartFolder]
+                    command: ["cp", Quickshell.env("HOME") + "/.local/share/applications/" + lv_rc.modelData?.id + ".desktop", root.autostartFolder]
                     onExited: {
                         root.addMode = false;
                         getAutostartItems.running = true;

@@ -9,6 +9,7 @@ import Quickshell.Networking
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.core
+import QtQuick.Shapes
 
 MouseArea {
     id: root
@@ -35,6 +36,36 @@ MouseArea {
         id: enabledTimer
         interval: 100
         onTriggered: root.enabled = true
+    }
+
+    component NetworkIcon: Shape {
+        layer.enabled: true
+        layer.samples: 5
+        height: 20
+        width: 20
+        fillMode: Shape.Stretch
+        ShapePath {
+            fillColor: Globals.theme.icon_bg_dark
+            strokeColor: "transparent"
+            startX: 2
+            startY: 8
+            PathLine {
+                x: 10
+                y: 18
+            }
+            PathLine {
+                x: 18
+                y: 8
+            }
+            PathAngleArc {
+                centerX: 10
+                centerY: 8
+                radiusY: 5
+                radiusX: 9
+                startAngle: 180
+                sweepAngle: 180
+            }
+        }
     }
 
     Rectangle {

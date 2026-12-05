@@ -14,6 +14,61 @@ import qs.core
 Scope {
     id: root
 
+    Timer {
+        id: osd_hidetimer
+        interval: 1000
+        onTriggered: {
+            root.currentOsd = 0;
+        }
+    }
+
+    IpcHandler {
+        function playPause() {
+            Mpris.players.values[0].togglePlaying();
+            root.currentOsd = 2; // Player
+            osd_hidetimer.restart();
+        }
+        function next() {
+            if (Mpris.players.values[0].canGoNext) {
+                Mpris.players.values[0].next();
+                root.currentOsd = 3; // PlayerNext
+                osd_hidetimer.restart();
+            }
+        }
+        function prev() {
+            if (Mpris.players.values[0].canGoPrevious) {
+                Mpris.players.values[0].previous();
+                root.currentOsd = 4; // PlayerPrev
+                osd_hidetimer.restart();
+            }
+        }
+        target: "players"
+    }
+
+    Process {
+        id: setBrightnessProc
+        property var setBrightnessTo
+        command: ["fish", "-c", `brightnessctl s ${setBrightnessTo} &>/dev/null; math "$(brightnessctl g)/$(brightnessctl m)*100"`]
+
+        running: false
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.osd.currentBrightness = Number(this.text);
+                root.osd.currentOsd = 1; // Brightness
+                osd_hidetimer.restart();
+            }
+        }
+    }
+
+    IpcHandler {
+        function set(brightness: string) {
+            setBrightnessProc.setBrightnessTo = brightness;
+            setBrightnessProc.running = true;
+        }
+        target: "brightness"
+    }
+
     // Bind the pipewire node so its volume will be tracked
     PwObjectTracker {
         objects: [Pipewire.defaultAudioSink]
