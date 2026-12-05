@@ -1,6 +1,9 @@
+pragma ComponentBehavior: Bound
+// qmllint disable import
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+// qmllint enable import
 
 import qs.core
 
@@ -17,21 +20,19 @@ Row {
     }
 
     Repeater {
-        model: ScriptModel {
-            values: Globals.settings._pinnedApps
-        }
+        model: Globals.settings._pinnedApps
         MouseArea {
             id: btn
-            height: root.height - 2.5
             required property var modelData
-            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-            width: 25 + indicator.width + 5
             property var windows: pinnedApps.values.filter(x => x.appId == modelData)
             property int activeWin: windows.findIndex(x => x.activated)
+            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+            height: root.height - 2.5
+            width: 25 + indicator.width + 5
             Rectangle {
                 radius: height / 2
                 anchors.fill: parent
-                color: activeWin != -1 ? Globals.theme.active_item : Globals.theme.inactive_item
+                color: btn.activeWin != -1 ? Globals.theme.active_item : Globals.theme.inactive_item
             }
             onClicked: m => {
                 if (m.button & Qt.LeftButton)
@@ -50,7 +51,7 @@ Row {
                 anchors.leftMargin: 2.5
                 spacing: 2.5
                 Image {
-                    source: Quickshell.iconPath(DesktopEntries.byId(modelData)?.icon, true)
+                    source: Quickshell.iconPath(DesktopEntries.byId(btn.modelData)?.icon, true)
                     width: 20
                     height: 20
                     mipmap: true
@@ -58,9 +59,9 @@ Row {
                 Rectangle {
                     id: indicator
                     anchors.verticalCenter: parent.verticalCenter
-                    color: activeWin == -1 ? '#00b0aa' : '#12b0ff'
+                    color: btn.activeWin == -1 ? '#00b0aa' : '#12b0ff'
                     border {
-                        color: Qt.lighter(indicator.color, 1.1)
+                        color: Qt.lighter(color, 1.1)
                         width: 1
                     }
                     radius: height / 2
@@ -86,6 +87,7 @@ Row {
         id: rep1
         model: apps
         MouseArea {
+            id: rep1ma
             required property var modelData
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             width: 27.5
@@ -93,7 +95,7 @@ Row {
             Rectangle {
                 radius: height / 2
                 anchors.fill: parent
-                color: modelData.activated ? Globals.theme.active_item : Globals.theme.inactive_item
+                color: Globals.theme[(rep1ma.modelData.activated ? "in" : "") + "active_item"]
             }
             onClicked: m => {
                 if (m.button & Qt.LeftButton)
@@ -108,11 +110,10 @@ Row {
 
             Image {
                 anchors.centerIn: parent
-                source: Quickshell.iconPath(DesktopEntries.byId(modelData.appId)?.icon, true)
+                source: Quickshell.iconPath(DesktopEntries.byId(rep1ma.modelData.appId)?.icon, true)
                 width: 20
                 height: 20
-                mipmap: true
-                sourceSize: "20x20"
+                sourceSize: Qt.size(20, 20)
             }
         }
     }

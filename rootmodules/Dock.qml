@@ -1,18 +1,22 @@
+pragma ComponentBehavior: Bound
+// qmllint disable import
 import Quickshell
 import Quickshell.Widgets
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Shapes
 import Qt5Compat.GraphicalEffects
+// qmllint enable import
 
 import qs.core
 
+// qmllint disable uncreatable-type
 PanelWindow {
     id: root
     WlrLayershell.layer: (Globals.settings.layouts[Globals.settings.mode].useLaunchpad ?? false) ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.namespace: "dock"
-    margins.bottom: 10
-    margins.top: 10
+    margins.bottom: 10 // qmllint disable missing-property
+    margins.top: 10 //qmllint disable missing-property
     anchors.bottom: true
     color: "transparent"
     implicitWidth: (Globals.settings._pinnedApps.length + apps.values.length) * 62.5 + 10 + (spacer.visible ? 5 : 0)
@@ -31,7 +35,7 @@ PanelWindow {
 
     Rectangle {
         id: rect
-        anchors.horizontalCenter: root.horizontalCenter
+        anchors.horizontalCenter: root.horizontalCenter // qmllint disable missing-property
         color: Globals.theme.bgcol
         radius: height / 2
         anchors.fill: parent
@@ -75,7 +79,7 @@ PanelWindow {
                     anchors.centerIn: parent
                     implicitSize: ma2.containsMouse ? 62.5 : 50
                     opacity: ma2.activeWin != -1 ? 1.0 : (ma2.containsMouse ? 0.9 : 0.6)
-                    source: Quickshell.iconPath(DesktopEntries.byId(modelData)?.icon, true)
+                    source: Quickshell.iconPath(DesktopEntries.byId(ma2.modelData)?.icon, true)
                     Behavior on implicitSize {
                         NumberAnimation {
                             duration: 100
@@ -195,8 +199,8 @@ PanelWindow {
                 Rectangle {
                     anchors.top: img1.bottom
                     anchors.horizontalCenter: parent.horizontalCenter
-                    color: modelData.activated ? Globals.theme.accent : (ma1.containsMouse ? Globals.theme.extreme : "#888888")
-                    width: (modelData.activated ? 20 : 7.5) * (ma1.containsMouse ? 1.5 : 1)
+                    color: ma1.modelData.activated ? Globals.theme.accent : (ma1.containsMouse ? Globals.theme.extreme : "#888888")
+                    width: (ma1.modelData.activated ? 20 : 7.5) * (ma1.containsMouse ? 1.5 : 1)
                     height: 4
                     radius: height / 2
                     Behavior on width {
