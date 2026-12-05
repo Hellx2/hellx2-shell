@@ -53,13 +53,6 @@ Singleton {
     }
 
     IpcHandler {
-        target: "wallpaper"
-        function set(path: string) {
-            Globals.settings.backgroundPath = path;
-        }
-    }
-
-    IpcHandler {
         function toggle() {
             Pomodoro.showPomodoro = !Pomodoro.showPomodoro;
         }
