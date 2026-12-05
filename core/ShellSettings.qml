@@ -14,6 +14,7 @@ QtObject {
     property int suspendTimeout: 1800
 
     property list<string> _pinnedApps: []
+    property string backgroundPath: Quickshell.env("HOME") + "/.local/share/wallpaper.jpg"
 
     property string _lastMode: "normal"
     property string mode: "normal"
@@ -46,7 +47,7 @@ QtObject {
                     {
                         "position": "top",
                         "leftModules": ["launcher", "workspaces", "currentWindow"],
-                        "rightModules": ["tray", "pomodoro", "volume", "spacer", "tailscale", "network", "bluetooth", "spacer", "battery", "spacer", "clock"]
+                        "rightModules": ["player", "spacer", "tray", "pomodoro", "volume", "spacer", "tailscale", "network", "bluetooth", "spacer", "battery", "spacer", "clock"]
                     }
                 ]
             },
