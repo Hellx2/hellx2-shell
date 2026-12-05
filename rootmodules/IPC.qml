@@ -55,7 +55,7 @@ Singleton {
     IpcHandler {
         target: "wallpaper"
         function set(path: string) {
-            root.background.backgroundPath = path;
+            Globals.settings.backgroundPath = path;
         }
     }
 
