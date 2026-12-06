@@ -4,6 +4,6 @@ import Quickshell
 
 import qs.core
 
-NButton {
+QButton {
     bgcolor: "#ff0000"
 }

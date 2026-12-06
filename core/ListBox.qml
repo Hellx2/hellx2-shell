@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Qt5Compat.GraphicalEffects
 import Quickshell
-import Quickshell.Widgets
 
 ListView {
     id: root
@@ -26,8 +25,9 @@ ListView {
 
     keyNavigationEnabled: true
 
-    delegate: NButton {
+    delegate: QButton {
         id: nbtn
+        animateWidth: false
         required property var modelData
         required property var index
         bgradius: 5
@@ -38,24 +38,12 @@ ListView {
         }
 
         width: root.width
-        contentItem: Row {
-            spacing: iconSize / 4
-            IconImage {
-                source: Quickshell.iconPath(nbtn.modelData?.icon || root.defaultIcon, true)
-                implicitSize: root.iconSize
-            }
-            NText {
-                anchors.verticalCenter: parent.verticalCenter
-                text: `${nbtn.modelData?.text}`
-                fontSize: root.fontSize
-            }
-            NText {
-                anchors.verticalCenter: parent.verticalCenter
-                text: (nbtn.modelData?.subtext ?? "") != "" ? `(${nbtn.modelData?.subtext})` : ""
-                font.italic: true
-                fontSize: 12
-            }
-        }
+        fontSize: root.fontSize
+        rowSpacing: iconSize / 4
+        iconSize: root.iconSize
+        icon: Quickshell.iconPath(nbtn.modelData?.icon || root.defaultIcon, true)
+        textFormat: Text.StyledText
+        content: `${nbtn.modelData?.text} <i>${(nbtn.modelData?.subtext ?? "") != "" ? `(${nbtn.modelData?.subtext})` : ""}</i>`
         bgcolor: ListView.isCurrentItem ? Globals.theme.accent : (hovered ? Globals.theme.button_bg_hover : Globals.theme.button_bg)
     }
 }

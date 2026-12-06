@@ -1,17 +1,14 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Controls
 import Qt5Compat.GraphicalEffects
 import Quickshell
-import Quickshell.Io
 import Quickshell.Networking
 import Quickshell.Wayland
-import Quickshell.Widgets
-import qs.core
 import QtQuick.Shapes
+import qs.core
 
-MouseArea {
+QButton {
     id: root
 
     property bool showWindow: false
@@ -20,11 +17,10 @@ MouseArea {
 
     property var win: QsWindow.window
 
-    width: 30
-    height: 30
-    hoverEnabled: true
-    acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+    bgcolor: Networking.wifiEnabled ? Globals.theme.accent : Globals.theme.button_bg
+    icon: Quickshell.iconPath(Networking.wifiEnabled ? (root.mainDevice?.state == ConnectionState.Connected ? "nm-signal-" + (Math.round(root.mainDevice.networks.values[0]?.signalStrength * 4) * 25) : (root.mainDevice?.state == ConnectionState.Connecting ? "nm-stage01-connecting01" : "nm-no-connection-symbolic")) : "nm-no-connection-symbolic", true)
 
+    acceptedButtons: Qt.LeftButton | Qt.MiddleButton
     onClicked: m => {
         if (m.button & Qt.LeftButton)
             mainDevice.scannerEnabled = showWindow = !showWindow;
@@ -65,18 +61,6 @@ MouseArea {
                 startAngle: 180
                 sweepAngle: 180
             }
-        }
-    }
-
-    Rectangle {
-        anchors.fill: parent
-        radius: height / 2
-        color: Networking.wifiEnabled ? Globals.theme.accent : Globals.theme.button_bg
-
-        IconImage {
-            anchors.centerIn: parent
-            source: Quickshell.iconPath(Networking.wifiEnabled ? (root.mainDevice?.state == ConnectionState.Connected ? "nm-signal-" + (Math.round(root.mainDevice.networks.values[0]?.signalStrength * 4) * 25) : (root.mainDevice?.state == ConnectionState.Connecting ? "nm-stage01-connecting01" : "nm-no-connection-symbolic")) : "nm-no-connection-symbolic", true)
-            implicitSize: parent.height * 0.8
         }
     }
 
@@ -170,22 +154,14 @@ MouseArea {
                                 anchors.left: parent.left
                                 anchors.leftMargin: 5
                                 spacing: 5
-                                Button {
+                                QButton {
                                     id: icon1
-                                    padding: 1.25
                                     anchors.verticalCenter: parent.verticalCenter
-                                    background: Rectangle {
-                                        radius: height / 2
-                                        color: modelData.connected ? Globals.theme.accent : Globals.theme.bgcol
-                                    }
-                                    contentItem: IconImage {
-                                        anchors.centerIn: parent
-                                        source: {
-                                            Quickshell.iconPath("nm-signal-" + (Math.round(modelData.signalStrength * 4) * 25), true);
-                                        }
-                                        implicitSize: 20
-                                        anchors.verticalCenter: parent.verticalCenter
-                                    }
+                                    sidePad: 0
+                                    bgcolor: modelData.connected ? Globals.theme.accent : Globals.theme.bgcol
+                                    icon: Quickshell.iconPath("nm-signal-" + (Math.round(modelData.signalStrength * 4) * 25), true)
+                                    width: 20
+                                    height: 20
                                     onClicked: {
                                         if (modelData.connected)
                                             root.mainDevice.disconnect();

@@ -1,30 +1,33 @@
+pragma ComponentBehavior: Bound
+// qmllint disable import
 import QtQuick
 import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
 import Quickshell.Wayland
+// qmllint enable import
 import qs.core
 
-MouseArea {
+QButton {
     id: root
-
-    height: 30
-    width: 30
 
     property bool tailscaleOn: false
     property bool showMenu: false
 
-    Rectangle {
-        anchors.fill: parent
-        radius: height / 2
-        color: root.tailscaleOn ? Globals.theme.accent : Globals.theme.button_bg
+    bgcolor: root.tailscaleOn ? Globals.theme.accent : Globals.theme.button_bg
+    icon: Quickshell.iconPath("pgp-keys", true)
+    acceptedButtons: Qt.MiddleButton | Qt.LeftButton
+
+    onClicked: e => {
+        if (e.button & Qt.MiddleButton) {
+            Quickshell.execDetached(["tailscale", tailscaleOn ? "down" : "up"]);
+            root.tailscaleOn = !root.tailscaleOn;
+        } else if (e.button & Qt.LeftButton) {
+            showMenu = !showMenu;
+        }
     }
-    IconImage {
-        source: Quickshell.iconPath("pgp-keys", true)
-        implicitSize: 22.5
-        anchors.centerIn: parent
-    }
+
     Process {
         id: getTailscaleStatus
         running: true
@@ -38,8 +41,6 @@ MouseArea {
         onTriggered: root.enabled = true
     }
 
-    acceptedButtons: Qt.MiddleButton | Qt.LeftButton
-
     // Only really need to check every 2 minutes, every
     // minute could work too, but it's not necessary.
     Timer {
@@ -48,15 +49,6 @@ MouseArea {
         running: true
 
         onTriggered: getTailscaleStatus.running = true
-    }
-
-    onClicked: e => {
-        if (e.button & Qt.MiddleButton) {
-            Quickshell.execDetached(["tailscale", tailscaleOn ? "down" : "up"]);
-            root.tailscaleOn = !root.tailscaleOn;
-        } else if (e.button & Qt.LeftButton) {
-            showMenu = !showMenu;
-        }
     }
 
     LazyLoader {

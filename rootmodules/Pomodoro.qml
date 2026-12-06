@@ -167,79 +167,68 @@ Singleton {
                     }
                 }
 
-                NButton {
+                QButton {
                     id: playPauseBtn
                     x: 1 / 5 * panel1.width
                     y: 7 / 8 * Math.min(panel1.width, panel1.height)
                     width: Math.min(panel1.width, panel1.height) / 6
                     height: Math.min(panel1.width, panel1.height) / 6
-                    padding: 0
-                    contentItem: Item {
-                        // Play Button
+                    shapeHeight: height
+                    shapeWidth: width
+                    sidePad: 0
+                    shapeData: countdownTimer.running ? pauseBtn.instances : [path1]
+                    onClicked: countdownTimer.running = !countdownTimer.running
+                    // Play Button
+                    ShapePath {
+                        id: path1
+                        property int baseline: playPauseBtn.width
+                        strokeColor: root.col
+                        fillColor: root.col
+                        startX: baseline * 5 / 16
+                        startY: baseline * 1 / 4
+                        PathLine {
+                            x: path1.baseline * 5 / 16
+                            y: path1.baseline * 3 / 4
+                        }
+                        PathLine {
+                            x: path1.baseline * 3 / 4
+                            y: path1.baseline * 1 / 2
+                        }
+                        PathLine {
+                            x: path1.baseline * 5 / 16
+                            y: path1.baseline * 1 / 4
+                        }
+                    }
+
+                    Variants {
+                        id: pauseBtn
+                        model: [1, 2]
                         ShapePath {
-                            id: path1
+                            id: pbSp
+                            property int baseline: playPauseBtn.width
+                            required property int modelData
                             strokeColor: root.col
                             fillColor: root.col
-                            startX: playPauseBtn.width * 5 / 16
-                            startY: playPauseBtn.width * 1 / 4
+                            startX: baseline * (1 + modelData * 2) / 8
+                            startY: baseline * 5 / 16
+                            strokeWidth: playPauseBtn.width * 1 / 8
                             PathLine {
-                                x: playPauseBtn.width * 5 / 16
-                                y: playPauseBtn.width * 3 / 4
+                                x: pbSp.baseline * (1 + pbSp.modelData * 2) / 8
+                                y: pbSp.baseline * 3 / 8 + pbSp.baseline * 5 / 16
                             }
-                            PathLine {
-                                x: playPauseBtn.width * 3 / 4
-                                y: playPauseBtn.width * 1 / 2
-                            }
-                            PathLine {
-                                x: playPauseBtn.width * 5 / 16
-                                y: playPauseBtn.width * 1 / 4
-                            }
-                        }
-
-                        Variants {
-                            id: pauseBtn
-                            model: [1, 2]
-                            ShapePath {
-                                id: pbSp
-                                required property int modelData
-                                strokeColor: root.col
-                                fillColor: root.col
-                                startX: playPauseBtn.width * (1 + modelData * 2) / 8
-                                startY: playPauseBtn.width * 5 / 16
-                                strokeWidth: playPauseBtn.width * 1 / 8
-                                PathLine {
-                                    x: playPauseBtn.width * (1 + pbSp.modelData * 2) / 8
-                                    y: playPauseBtn.width * 3 / 8 + playPauseBtn.width * 5 / 16
-                                }
-                            }
-                        }
-
-                        Shape {
-                            data: countdownTimer.running ? pauseBtn.instances : [path1]
                         }
                     }
-                    background: Rectangle {
-                        color: Globals.theme.button_bg
-                        radius: parent.height / 2
-                    }
-                    onClicked: countdownTimer.running = !countdownTimer.running
                 }
-                NButton {
+                QButton {
                     x: 3 / 5 * panel1.width
                     y: 7 / 8 * Math.min(panel1.width, panel1.height)
                     width: Math.min(panel1.width, panel1.height) / 6
                     height: Math.min(panel1.width, panel1.height) / 6
-                    contentItem: NText {
-                        text: "↺"
-                        color: root.col
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        fontSize: 1 / 10 * Math.min(panel1.width, panel1.height)
-                    }
-                    background: Rectangle {
-                        color: Globals.theme.button_bg
-                        radius: parent.height / 2
-                    }
+                    content: "↺"
+                    fgcolor: root.col
+                    fontSize: Math.min(panel1.width, panel1.height) / 10
+                    sidePad: 0
+                    contentItem.anchors.horizontalCenter: rowItem.horizontalCenter
                     onClicked: {
                         countdownTimer.running = false;
                         root.isBreak = false;

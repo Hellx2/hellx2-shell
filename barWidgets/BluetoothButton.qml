@@ -180,20 +180,17 @@ QButton {
                                     implicitSize: 20
                                 }
                             }
-                            Button {
+                            QButton {
                                 id: icon2
-                                padding: 1.25
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.left: icon1.right
+                                height: 25
+                                width: 25
+                                sidePad: 2.5
                                 anchors.leftMargin: 5
-                                background: Rectangle {
-                                    radius: height / 2
-                                    color: modelData.paired ? Globals.theme.accent : Globals.theme.bgcol
-                                }
-                                contentItem: IconImage {
-                                    source: Quickshell.iconPath("link", true)
-                                    implicitSize: 20
-                                }
+                                bgcolor: modelData.paired ? Globals.theme.accent : Globals.theme.bgcol
+
+                                icon: Quickshell.iconPath("link", true)
                                 onClicked: {
                                     if (modelData.paired)
                                         modelData.forget();
@@ -213,19 +210,12 @@ QButton {
                                 id: row1
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.right: parent.right
-                                Button {
+                                QButton {
                                     id: btn2
-                                    background: Rectangle {
-                                        radius: height / 2
-                                        color: btn2.hovered ? Globals.theme.button_bg_hover : Globals.theme.button_bg_down
-                                    }
-                                    contentItem: IconImage {
-                                        source: Quickshell.iconPath(modelData.state == BluetoothDeviceState.Connected ? "network-bluetooth-symbolic" : "network-bluetooth-inactive-symbolic", true)
-                                        implicitSize: 15
-                                    }
-                                    onClicked: {
-                                        modelData.connected = !modelData.connected;
-                                    }
+                                    bgcolor: hovered ? Globals.theme.button_bg_hover : Globals.theme.button_bg_down
+                                    icon: Quickshell.iconPath(modelData.state == BluetoothDeviceState.Connected ? "network-bluetooth-symbolic" : "network-bluetooth-inactive-symbolic", true)
+                                    iconSize: 15
+                                    onClicked: modelData.connected = !modelData.connected
                                 }
                             }
                         }

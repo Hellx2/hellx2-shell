@@ -198,11 +198,11 @@ Scope {
                                         required property var modelData
                                         Repeater {
                                             model: modelData
-                                            NButton {
-                                                elide: Text.ElideRight
-                                                width: Math.min(implicitWidth, col2.width - 20)
+                                            QButton {
                                                 required property var modelData
+                                                txtMaxWidth: col2.width - 20
                                                 content: modelData.text
+                                                animateWidth: false
                                                 onClicked: {
                                                     modelData.invoke();
                                                     if (mouse1.modelData && !mouse1.modelData.resident)
@@ -213,26 +213,6 @@ Scope {
                                     }
                                 }
                             }
-                            /*Grid {
-                                columns: 2
-                                id: row1
-                                anchors.top: mainItem.bottom
-                                height: Math.ceil(modelData.actions.length / 2) * 35
-                                visible: modelData.actions.length > 0
-                                width: parent.width
-                                Repeater {
-                                    model: modelData.actions
-                                    NButton {
-                                        width: parent.width / 2
-                                        required property var modelData
-                                        content: modelData.text
-                                        onClicked: {
-                                            modelData.invoke()
-                                            if (mouse1.modelData && !mouse1.modelData.resident) mouse1.close()
-                                        }
-                                    }
-                                }
-                            }*/
                         }
                     }
                 }

@@ -93,27 +93,17 @@ Panel {
                 required property var index
                 width: GridView.view.cellWidth
                 height: GridView.view.cellHeight
-                NButton {
-                    bgradius: 0
+                QButton {
+                    bgradius: 10
                     anchors.horizontalCenter: parent.horizontalCenter
-                    background: Rectangle {
-                        border {
-                            color: (Globals.theme.dark ? Qt.lighter : Qt.darker)(color)
-                            width: 1
-                        }
-                        radius: 20
-                        color: col.GridView.isCurrentItem ? (Globals.theme.dark ? Qt.lighter : Qt.darker)(Globals.theme.active_item, parent.hovered ? 1.8 : 1.5) : (parent.hovered ? Globals.theme.button_bg_hover : Globals.theme.button_bg)
-                        opacity: 0.7
-                    }
+                    bgcolor: col.GridView.isCurrentItem ? (Globals.theme.dark ? Qt.lighter : Qt.darker)(Globals.theme.active_item, hovered ? 1.8 : 1.5) : (hovered ? Globals.theme.button_bg_hover : Globals.theme.button_bg)
                     onClicked: {
                         Quickshell.execDetached(modelData.command);
                         PanelManager.clearActivePanel();
                     }
-                    contentItem: IconImage {
-                        id: icon
-                        source: Quickshell.iconPath(modelData.icon, true)
-                        implicitSize: col.width * 3 / 4
-                    }
+                    icon: Quickshell.iconPath(modelData.icon, true)
+                    iconSize: col.width * 3 / 4
+                    animateWidth: false
                 }
                 NText {
                     text: modelData.name

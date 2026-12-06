@@ -19,7 +19,6 @@ import qs.core
 
 ShellRoot {
     id: root
-
     Component.onCompleted: void Globals.theme
 
     Binding {
