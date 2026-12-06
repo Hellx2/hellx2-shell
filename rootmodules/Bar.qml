@@ -1,12 +1,14 @@
 pragma ComponentBehavior: Bound
 
+// qmllint disable import
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+// qmllint enable import
 
 import qs.core
 
-PanelWindow {
+PanelWindow { //qmllint disable uncreatable-type
     id: root
     property int leftHeight
     property int rightHeight
@@ -14,21 +16,20 @@ PanelWindow {
     property int rightSpacing
 
     property var components: ({
-            "battery": "modules/Battery.qml",
-            "bluetooth": "modules/BluetoothButton.qml",
-            "clock": "modules/Clock.qml",
-            "currentWindow": "modules/CurrentWindow.qml",
-            "launcher": "modules/Launcher.qml",
-            "network": "modules/Network.qml",
-            "player": "modules/PlayerWidget.qml",
-            "pomodoro": "modules/PomodoroButton.qml",
-            "spacer": "modules/Spacer.qml",
-            "tailscale": "modules/Tailscale.qml",
-            "tray": "modules/Tray.qml",
-            "updateChecker": "modules/UpdateChecker.qml",
-            "volume": "modules/Volume.qml",
-            "windows": "modules/Windows.qml",
-            "workspaces": "modules/Workspaces.qml"
+            "battery": "Battery",
+            "bluetooth": "BluetoothButton",
+            "clock": "Clock",
+            "currentWindow": "CurrentWindow",
+            "launcher": "Launcher",
+            "network": "Network",
+            "player": "PlayerWidget",
+            "pomodoro": "PomodoroButton",
+            "spacer": "Spacer",
+            "tailscale": "Tailscale",
+            "tray": "Tray",
+            "volume": "Volume",
+            "windows": "Windows",
+            "workspaces": "Workspaces"
         })
 
     property var leftModules: ["clock"]
@@ -58,12 +59,14 @@ PanelWindow {
         bottom: !root.topOfScreen
     }
 
+    // qmllint disable missing-property
     margins {
         bottom: root.topOfScreen ? 0 : root.padVertical
         top: root.topOfScreen ? root.padVertical : 0
         left: root.fillWidth ? root.padHorizontal : 0
         right: root.fillWidth ? root.padHorizontal : 0
     }
+    // qmllint enable missing-property
 
     Rectangle {
         id: bgrect
@@ -84,7 +87,7 @@ PanelWindow {
             model: root.leftModules
             Loader {
                 required property var modelData
-                source: Quickshell.shellPath(root.components[typeof modelData === "string" ? modelData : modelData["type"]])
+                source: Quickshell.shellPath("barWidgets/" + root.components[typeof modelData === "string" ? modelData : modelData["type"]] + ".qml")
                 Component.onCompleted: {
                     if (typeof modelData != "string") {
                         for (let i of Object.entries(modelData.props))
@@ -109,13 +112,7 @@ PanelWindow {
             model: root.rightModules
             Loader {
                 required property var modelData
-                source: {
-                    if (typeof modelData == "string") {
-                        return Quickshell.shellPath(root.components[modelData]);
-                    } else {
-                        return Quickshell.shellPath(root.components[modelData["type"]]);
-                    }
-                }
+                source: Quickshell.shellPath("barWidgets/" + root.components[typeof modelData === "string" ? modelData : modelData["type"]] + ".qml")
                 Component.onCompleted: {
                     if (typeof modelData != "string") {
                         for (let i of Object.entries(modelData.props))

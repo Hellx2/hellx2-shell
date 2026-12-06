@@ -14,7 +14,6 @@ import Quickshell.Io
 // qmllint enable import
 
 //import qs.bars
-import qs.modules
 import qs.rootmodules
 import qs.core
 
