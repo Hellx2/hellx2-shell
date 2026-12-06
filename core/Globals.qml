@@ -10,7 +10,6 @@ import QtQuick
 
 Singleton {
     id: root
-    property bool initialise: false
     ShellSettings {
         id: shellSettings
     }

@@ -1,12 +1,14 @@
-pragma Singleton
+pragma ComponentBehavior: Bound
+// qmllint disable import
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
+// qmllint enable import
 import qs.core
 
-Singleton {
+Scope {
     id: root
     property bool running: true
-
     component Monitor: IdleMonitor {
         required property list<string> timeoutCmd
         property list<string> resumeCmd: []
@@ -16,6 +18,19 @@ Singleton {
                 Quickshell.execDetached(timeoutCmd);
             else if (resumeCmd != [])
                 Quickshell.execDetached(resumeCmd);
+        }
+    }
+
+    IpcHandler {
+        target: "idle"
+        function toggle() {
+            root.running = !root.running;
+        }
+        function disable() {
+            root.running = false;
+        }
+        function enable() {
+            root.running = true;
         }
     }
 

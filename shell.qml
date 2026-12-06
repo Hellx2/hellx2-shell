@@ -21,17 +21,17 @@ import qs.core
 ShellRoot {
     id: root
 
+    Component.onCompleted: void Globals.theme
+
     Binding {
         target: Application
         property: "organization"
         value: "Hellx2"
-        delayed: false
     }
     Binding {
         target: Application
         property: "domain"
         value: "io.github.hellx2"
-        delayed: false
     }
 
     Timer {
@@ -42,8 +42,6 @@ ShellRoot {
         onTriggered: appLoader.active = true
     }
 
-    Component.onCompleted: Globals.initialise = true
-
     Loader {
         asynchronous: true
         sourceComponent: Background {}
@@ -53,13 +51,6 @@ ShellRoot {
         id: appLoader
         active: false
         sourceComponent: Scope {
-            id: main
-
-            Component.onCompleted: {
-                IdleManager.running = true;
-                //SystemUpdater.updateChecking = true;
-            }
-
             Variants {
                 model: [...(Globals.currLayout["extraModules"] ?? [])]
                 delegate: Loader {
@@ -85,10 +76,9 @@ ShellRoot {
                 }
             }
 
-            property var coreAsyncModules: ["PKAgent", "NotifyDaemon", "OSD"]
-
             Variants {
-                model: main.coreAsyncModules
+                property var coreAsyncModules: ["PKAgent", "NotifyDaemon", "OSD", "IdleManager"]
+                model: coreAsyncModules
                 delegate: Loader {
                     required property string modelData
                     source: Quickshell.shellPath("rootmodules/" + modelData + ".qml")
