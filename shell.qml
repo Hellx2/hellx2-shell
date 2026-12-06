@@ -63,6 +63,7 @@ ShellRoot {
                 delegate: Variants {
                     id: v1
                     required property var modelData
+
                     model: Quickshell.screens
                     delegate: Bar {
                         leftModules: v1.modelData["leftModules"]

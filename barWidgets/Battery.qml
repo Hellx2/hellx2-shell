@@ -12,8 +12,6 @@ QButton {
     property var device: UPower.devices.values.filter(x => x.isLaptopBattery)[0]
     property bool timeMode: false
     onClicked: timeMode = !timeMode
-    anchors.left: parent.left
-    anchors.leftMargin: 3.75
     clip: true
     anchors.verticalCenter: parent.verticalCenter
     shapeData: [path1, path2, path3]

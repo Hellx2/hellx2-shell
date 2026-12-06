@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 // qmllint disable import
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
 // qmllint enable import
@@ -79,8 +80,22 @@ Row {
         }
     }
 
-    Spacer {
-        strokeColor: rep1.model.values.length > 0 ? Globals.theme.spacer : "transparent"
+    Shape {
+        id: shp
+        property color strokeColor: Globals.theme.spacer
+        width: 5
+        height: 30
+        data: ShapePath {
+            fillColor: "transparent"
+            strokeColor: shp.strokeColor
+            strokeWidth: 1.0
+            startX: shp.width / 2
+            startY: shp.height * 1 / 8
+            PathLine {
+                x: shp.width / 2
+                y: shp.height * 7 / 8
+            }
+        }
     }
 
     Repeater {
