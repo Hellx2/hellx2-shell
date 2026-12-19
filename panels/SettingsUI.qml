@@ -53,9 +53,9 @@ FloatingWindow {
                 rightPadding: 5
                 onAccepted: {
                     if (typeof Globals.settings[modelData] === 'object')
-                        Globals.settings[modelData] = JSON.parse(this.text);
+                        Globals.setValue(modelData, JSON.parse(this.text));
                     else
-                        Globals.settings[modelData] = this.text;
+                        Globals.setValue(modelData, this.text);
                 }
             }
         }

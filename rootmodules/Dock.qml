@@ -13,7 +13,7 @@ import qs.core
 // qmllint disable uncreatable-type
 PanelWindow {
     id: root
-    WlrLayershell.layer: (Globals.settings.layouts[Globals.settings.mode].useLaunchpad ?? false) ? WlrLayer.Overlay : WlrLayer.Top
+    WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "dock"
     margins.bottom: 10 // qmllint disable missing-property
     margins.top: 10 //qmllint disable missing-property
@@ -27,10 +27,6 @@ PanelWindow {
     ScriptModel {
         id: apps
         values: ToplevelManager.toplevels.values.filter(x => !Globals.settings._pinnedApps.includes(x.appId))
-    }
-    ScriptModel {
-        id: pinnedApps
-        values: ToplevelManager.toplevels.values.filter(x => Globals.settings._pinnedApps.includes(x.appId))
     }
 
     Rectangle {
@@ -52,7 +48,7 @@ PanelWindow {
                 id: ma2
                 required property var modelData
                 property int activeWin: windows.findIndex(x => x.activated)
-                property var windows: pinnedApps.values.filter(x => x.appId == modelData)
+                property var windows: ToplevelManager.toplevels.values.filter(x => x.appId == modelData)
                 height: root.height
                 width: 62.5
                 y: containsMouse ? -(12.5 / 2) : 0
@@ -60,14 +56,16 @@ PanelWindow {
                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                 onClicked: m => {
                     if (m.button & Qt.LeftButton)
-                        if (windows.length > 0)
-                            windows[activeWin + 1 == windows.length ? 0 : activeWin + 1].activate();
-                        else
-                            Quickshell.execDetached(DesktopEntries.byId(modelData).command);
+                    if (windows.length > 0)
+                    windows[activeWin + 1 == windows.length ? 0 : activeWin + 1].activate();
+                    else
+                    Quickshell.execDetached(DesktopEntries.byId(modelData).command);
                     else if (m.button & Qt.RightButton && windows.length > 0)
-                        windows[Math.max(activeWin, 0)].close();
-                    else if (m.button & Qt.MiddleButton)
+                    windows[Math.max(activeWin, 0)].close();
+                    else if (m.button & Qt.MiddleButton) {
                         Globals.settings._pinnedApps.splice(Globals.settings._pinnedApps.indexOf(modelData), 1);
+                        Globals.writeSettings();
+                    }
                 }
                 Behavior on y {
                     NumberAnimation {
@@ -167,12 +165,12 @@ PanelWindow {
                 hoverEnabled: true
                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                 onClicked: m => {
-                    if (m.button & Qt.LeftButton)
-                        modelData.activate();
-                    else if (m.button & Qt.RightButton)
-                        modelData.close();
-                    else
+                    if (m.button & Qt.LeftButton) modelData.activate();
+                    else if (m.button & Qt.RightButton) modelData.close();
+                    else {
                         Globals.settings._pinnedApps.push(modelData.appId);
+                        Globals.writeSettings()
+                    }
                 }
                 Behavior on y {
                     NumberAnimation {

@@ -60,7 +60,7 @@ Panel {
         height: parent.height - 70
         onBtnClick: data => {
             PanelManager.clearActivePanel();
-            Globals.settings.theme = Quickshell.shellPath("themes/") + JSON.parse(data);
+            Globals.setValue("theme", Quickshell.shellPath("themes/") + JSON.parse(data));
             themesGen.running = true;
         }
     }

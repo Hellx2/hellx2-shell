@@ -65,10 +65,6 @@ Panel {
                 height: 50
                 Keys.onDownPressed: lv.incrementCurrentIndex()
                 Keys.onUpPressed: lv.decrementCurrentIndex()
-                Keys.onEscapePressed: {
-                    PanelManager.clearActivePanel();
-                    text = "";
-                }
                 font.family: Globals.theme.text_font
 
                 onAccepted: root.run(lv.model.values[lv.currentIndex]?.data)

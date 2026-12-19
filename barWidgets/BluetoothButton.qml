@@ -1,38 +1,31 @@
-pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Shapes
-import Qt5Compat.GraphicalEffects
 import Quickshell
-import Quickshell.Widgets
 import Quickshell.Bluetooth
-import Quickshell.Wayland
 
 import qs.core
 
 QButton {
     id: root
 
-    property var win: QsWindow.window
-
+    readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter
+    readonly property var win: QsWindow.window
+    bgcolor: adapter?.enabled ? Globals.theme.accent : Globals.theme.button_bg
     acceptedButtons: Qt.LeftButton | Qt.MiddleButton
     onClicked: m => {
-        if (m.button & Qt.LeftButton)
-            loaderActive = !loaderActive;
-        else {
+        if (m.button & Qt.LeftButton) {
+            adapter.discovering = !adapter.discovering;
+            PanelManager.openPanelAt("bluetooth", win.mapFromItem(root, 0, 0).x + win.margins.left + width / 2 - 200, 10, win.anchors.top, false);
+        } else {
             if (root.adapter.state == BluetoothAdapterState.Blocked)
                 Quickshell.execDetached(["rfkill", "unblock", "bluetooth"]);
             root.adapter.enabled = !root.adapter.enabled;
         }
     }
 
-    readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter
-    property bool loaderActive: false
-
-    bgcolor: adapter?.enabled ? Globals.theme.accent : Globals.theme.button_bg
     ShapePath {
         id: bticon
-        strokeColor: (adapter?.enabled) ? (Globals.theme.extreme) : (Globals.theme.dark ? Qt.lighter : Qt.darker)(Globals.theme.button_bg)
+        strokeColor: (root.adapter?.enabled) ? (Globals.theme.extreme) : (Globals.theme.dark ? Qt.lighter : Qt.darker)(Globals.theme.button_bg)
         fillColor: "transparent"
         strokeWidth: 2
         startX: 6
@@ -65,163 +58,8 @@ QButton {
         target: root.adapter
         function onStateChanged() {
             if (root.adapter.state == BluetoothAdapterState.Enabled)
-                if (loader1.active)
+                if (PanelManager.activePanel == "bluetooth")
                     root.adapter.discovering = true;
-        }
-    }
-
-    Timer {
-        id: enabledTimer
-        interval: 100
-        onTriggered: root.enabled = true
-    }
-
-    LazyLoader {
-        id: loader1
-        active: root.loaderActive
-        onActiveChanged: root.adapter.discovering = active
-
-        PanelWindow {
-            implicitWidth: 400
-            implicitHeight: 500
-
-            Connections {
-                target: ToplevelManager
-                function onActiveToplevelChanged() {
-                    if (!!ToplevelManager.activeToplevel)
-                        root.loaderActive = false;
-                    root.enabled = false;
-                    enabledTimer.running = true;
-                }
-            }
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
-            anchors {
-                top: root.win.anchors.top
-                bottom: root.win.anchors.bottom
-                left: true
-            }
-            margins {
-                left: root.win.mapFromItem(root, 0, 0).x + root.win.margins.left + root.width / 2 - implicitWidth / 2
-                bottom: 10
-                top: 10
-            }
-            color: "transparent"
-            Rectangle {
-                anchors.fill: parent
-                color: Globals.theme.bgcol
-                radius: 10
-                border {
-                    width: 1
-                    color: Globals.theme.dark ? Qt.lighter(color) : Qt.darker(color)
-                }
-            }
-            Column {
-                anchors.fill: parent
-                Row {
-                    anchors.leftMargin: 10
-                    anchors.left: parent.left
-                    NText {
-                        text: root.adapter.enabled ? "Enabled" : "Disabled"
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-                    NSwitch {
-                        id: btn1
-                        isSwitched: root.adapter.enabled
-
-                        onIsSwitchedChanged: {
-                            if (root.adapter.state == BluetoothAdapterState.Blocked)
-                                Quickshell.execDetached(["rfkill", "unblock", "bluetooth"]);
-                            root.adapter.enabled = isSwitched;
-                        }
-                    }
-                }
-                ListView {
-                    id: lv
-                    width: parent.width - 10
-                    height: parent.height - btn1.height
-                    anchors.margins: 10
-                    model: ScriptModel {
-                        values: root.adapter.devices.values.filter(x => x.deviceName && x.deviceName != "").sort((a, b) => a.paired && !b.paired ? -1 : (a.paired && b.paired ? 0 : 1))
-                    }
-                    layer.enabled: true
-                    layer.effect: OpacityMask {
-                        maskSource: Rectangle {
-                            width: lv.width
-                            height: lv.height
-                            radius: 10
-                        }
-                    }
-                    spacing: 5
-                    anchors.leftMargin: 5
-                    anchors.left: parent.left
-                    delegate: Rectangle {
-                        required property var modelData
-                        required property var index
-
-                        width: lv.width
-                        height: 30
-                        radius: 10
-                        color: lv.currentIndex == index ? Globals.theme.active_item : Globals.theme.inactive_item
-                        Item {
-                            anchors.fill: parent
-                            anchors.leftMargin: 5
-                            anchors.rightMargin: 5
-                            Rectangle {
-                                id: icon1
-                                width: children[0].width + 2.5
-                                height: children[0].height + 2.5
-                                radius: height / 2
-                                anchors.verticalCenter: parent.verticalCenter
-                                anchors.left: parent.left
-                                color: Globals.theme.bgcol
-                                IconImage {
-                                    anchors.centerIn: parent
-                                    source: Quickshell.iconPath(modelData.icon, true)
-                                    implicitSize: 20
-                                }
-                            }
-                            QButton {
-                                id: icon2
-                                anchors.verticalCenter: parent.verticalCenter
-                                anchors.left: icon1.right
-                                height: 25
-                                width: 25
-                                sidePad: 2.5
-                                anchors.leftMargin: 5
-                                bgcolor: modelData.paired ? Globals.theme.accent : Globals.theme.bgcol
-
-                                icon: Quickshell.iconPath("link", true)
-                                onClicked: {
-                                    if (modelData.paired)
-                                        modelData.forget();
-                                    else
-                                        modelData.pair();
-                                }
-                            }
-                            NText {
-                                width: Math.min(implicitWidth, parent.width - icon1.width - icon2.width - row1.implicitWidth - 15)
-                                elide: Text.ElideRight
-                                anchors.left: icon2.right
-                                anchors.leftMargin: 5
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: modelData.deviceName
-                            }
-                            Row {
-                                id: row1
-                                anchors.verticalCenter: parent.verticalCenter
-                                anchors.right: parent.right
-                                QButton {
-                                    id: btn2
-                                    bgcolor: hovered ? Globals.theme.button_bg_hover : Globals.theme.button_bg_down
-                                    icon: Quickshell.iconPath(modelData.state == BluetoothDeviceState.Connected ? "network-bluetooth-symbolic" : "network-bluetooth-inactive-symbolic", true)
-                                    iconSize: 15
-                                    onClicked: modelData.connected = !modelData.connected
-                                }
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 }

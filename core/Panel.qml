@@ -8,8 +8,9 @@ PanelWindow {
     id: root
     property int bgradius: 10
     property bool ignoreExclusion: true
+    default property alias dt: focusScope.data
 
-    //Component.onCompleted: PanelManager.register(panelName, this)
+    Component.onCompleted: focusScope.forceActiveFocus()
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     WlrLayershell.exclusionMode: root.ignoreExclusion ? ExclusionMode.Ignore : ExclusionMode.Normal
     WlrLayershell.layer: WlrLayer.Overlay
@@ -57,5 +58,14 @@ PanelWindow {
             width: 1
             color: Globals.theme.border
         }
+    }
+
+    FocusScope {
+        id: focusScope
+        focus: true
+        anchors.fill: parent
+        onActiveFocusChanged: if (!activeFocus)
+            PanelManager.clearActivePanel()
+        Keys.onEscapePressed: PanelManager.clearActivePanel()
     }
 }

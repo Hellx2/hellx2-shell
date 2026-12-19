@@ -21,7 +21,7 @@ Rectangle {
 
         Repeater {
             model: ScriptModel {
-                values: [...(WindowManager.screenProjection(QsWindow.window?.screen)?.windowsets ?? [])].sort((a, b) => a.coordinates[1] - b.coordinates[1])
+                values: [...(WindowManager.screenProjection(QsWindow.window?.screen)?.windowsets ?? [])].sort((a, b) => a.name - b.name)
             }
             MouseArea {
                 required property var modelData
@@ -30,10 +30,17 @@ Rectangle {
                 height: parent.height
                 Rectangle {
                     width: parent.width
-                    color: modelData.active ? (Globals.theme.dark ? Qt.lighter : Qt.darker)(Globals.theme.accent, 1.4) : (modelData.coordinates[1] < (WindowManager.screenProjection(QsWindow.window?.screen)?.windowsets ?? []).length - 1 ? Globals.theme.extreme : Globals.theme.inactive_item)
+                    color: modelData.active ? (Globals.theme.dark ? Qt.lighter : Qt.darker)(Globals.theme.accent, 1.4) : Globals.theme.extreme
                     radius: height / 2
                     y: parent.height / 2 - height / 2
                     height: 11
+
+                    NText {
+                        text: modelData.name
+                        anchors.centerIn: parent
+                        fontSize: 9
+                        color: Globals.theme.bgcol
+                    }
                 }
             }
         }

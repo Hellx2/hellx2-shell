@@ -9,7 +9,7 @@ import qs.core
 
 QButton {
     id: root
-    property var device: UPower.devices.values.filter(x => x.isLaptopBattery)[0]
+    property var device: Globals.state.batteryDevice
     property bool timeMode: false
     onClicked: timeMode = !timeMode
     clip: true
@@ -54,7 +54,7 @@ QButton {
     ShapePath {
         id: path2
         strokeColor: "transparent"
-        fillColor: Qt.darker(Globals.theme.accent1, 1.2)
+        fillColor: Globals.state.batteryPercentage < 0.2 ? Globals.theme.fail : Qt.darker(Globals.theme.accent1, 1.2)
         startX: 5
         startY: 18
 
@@ -64,11 +64,11 @@ QButton {
         }
         PathLine {
             x: 15
-            y: 4 + Math.max(0.875 - root.device?.percentage, 0) / 0.875 * 14
+            y: 4 + Math.max(0.875 - Globals.state.batteryPercentage, 0) / 0.875 * 14
         }
         PathLine {
             x: 5
-            y: 4 + Math.max(0.875 - root.device?.percentage, 0) / 0.875 * 14
+            y: 4 + Math.max(0.875 - Globals.state.batteryPercentage, 0) / 0.875 * 14
         }
     }
     ShapePath {
@@ -83,12 +83,13 @@ QButton {
         }
         PathLine {
             x: 13
-            y: 2 + (1 - Math.max(root.device?.percentage - 0.875, 0) / 0.125) * 2
+            y: 2 + (1 - Math.max(Globals.state.batteryPercentage - 0.875, 0) / 0.125) * 2
         }
         PathLine {
             x: 7
-            y: 2 + (1 - Math.max(root.device?.percentage - 0.875, 0) / 0.125) * 2
+            y: 2 + (1 - Math.max(Globals.state.batteryPercentage - 0.875, 0) / 0.125) * 2
         }
     }
-    content: (UPower.onBattery ? '-' : '+') + ' ' + (root.timeMode ? `(${UPower.onBattery ? Math.floor(root.device.timeToEmpty / 3600) : Math.floor(device.timeToFull / 3600)}` + `:${String(Math.floor(UPower.onBattery ? device.timeToEmpty / 60 % 60 : device.timeToFull / 60 % 60)).padStart(2, 0)})` : `${Math.round(root.device?.percentage * 100)}%`)
+    content: (UPower.onBattery ? '-' : '+') + ' ' + (root.timeMode ? `(${UPower.onBattery ? Math.floor(device.timeToEmpty / 3600) : Math.floor(device.timeToFull / 3600)}` + `:${String(Math.floor(UPower.onBattery ? device.timeToEmpty / 60 % 60 : device.timeToFull / 60 % 60)).padStart(2, 0)})` : `${Math.round(device.percentage * 100)}%`)
+    
 }

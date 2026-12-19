@@ -10,52 +10,60 @@ import QtQuick
 
 Singleton {
     id: root
+
+    property var settingsPath: Quickshell.env("HOME") + "/.config/h2s/settings.json"
+    property alias settings: shellSettings
+    property alias theme: shellTheme
+    property alias state: shellState
+
+    property var currLayout: settings.layouts[settings.mode]
+
+    function setValue(prop: string, value: variant) {
+      settings[prop] = value;
+      writeSettings();
+    }
+    function writeSettings() {
+      let a = Object.getOwnPropertyNames(settings).filter(x => {
+        return !x.endsWith("Changed") && x != "objectName" && typeof settings[x] !== "function";
+      });
+      let x = {};
+      for (let i of a) x[i] = settings[i];
+      settingsfile.setText(JSON.stringify(x));
+    }
+
+    ShellSettings {
+        id: defaultSettings
+    }
+    ShellState {
+        id: shellState
+    }
     ShellSettings {
         id: shellSettings
     }
-    Theme {
+    ShellTheme {
         id: shellTheme
     }
 
-    Component.onCompleted: {
-        let _ = DesktopEntries.applications;
-        let settings = JSON.parse(persistentSettings.settings);
-        for (let i of Object.entries(settings)) {
+    Component.onCompleted: void DesktopEntries.applications
+
+    FileView {
+      id: settingsfile
+      path: Qt.resolvedUrl(root.settingsPath)
+      watchChanges: true
+      onLoaded: {
+        for (let i of Object.entries(JSON.parse(this.text()))) {
             if (Globals.settings.hasOwnProperty(i[0]))
                 Globals.settings[i[0]] = i[1];
         }
-        themeTimer.running = true;
+        themeloader.active = true;
+      }
+      onFileChanged: reload()
     }
 
-    Settings {
-        id: persistentSettings
-        property string settings: {
-            let a = Object.getOwnPropertyNames(Globals.settings).filter(x => {
-                return !x.endsWith("Changed") && x != "objectName" && typeof Globals.settings[x] !== "function";
-            });
-
-            let x = {};
-            for (let i of a) {
-                x[i] = Globals.settings[i];
-            }
-
-            return JSON.stringify(x);
-        }
-    }
-
-    Timer {
-        id: themeTimer
-        interval: 200
-        running: false
-        onTriggered: {
-            themeloader.active = true;
-        }
-    }
-
-    LazyLoader {
+    Loader {
         id: themeloader
         active: false
-        FileView {
+        sourceComponent: FileView {
             id: themefile
             path: Qt.resolvedUrl(Globals.settings.theme)
             blockLoading: true
@@ -68,25 +76,15 @@ Singleton {
                         Globals.theme[i[0]] = i[1];
                 }
             }
-            onFileChanged: {
-                let a = JSON.parse(this.text());
-                for (let i of Object.entries(a)) {
-                    if (Globals.theme.hasOwnProperty(i[0]))
-                        Globals.theme[i[0]] = i[1];
-                }
-            }
+            onFileChanged: reload()
         }
-    }
-
-    ShellSettings {
-        id: defaultSettings
     }
 
     IpcHandler {
         function set(prop: string, value: string): string {
             if (Globals.settings.hasOwnProperty(prop)) {
                 if (!prop.startsWith("_") && !prop.endsWith("Changed") && prop != "objectName" && typeof Globals.settings[prop] !== "function")
-                    Globals.settings[prop] = value;
+                    root.setValue(prop, value);
                 else
                     return `Error: Cannot change value ${prop}`;
             } else
@@ -97,24 +95,11 @@ Singleton {
         }
         function reset(prop: string): string {
             if (Globals.settings.hasOwnProperty(prop)) {
-                Globals.settings[prop] = defaultSettings[prop];
+                Globals.setValue(prop, defaultSettings[prop]);
                 return "Success";
             } else
                 return `Error: Invalid setting '${prop}'!`;
         }
         target: "settings"
-    }
-
-    property alias settings: shellSettings
-    property alias theme: shellTheme
-    property var mainSettings: ({})
-
-    property var settingsMan: settingsInst
-    property var currLayout: settings.layouts[settings.mode]
-
-    Settings {
-        id: settingsInst
-        property string mainSettings: JSON.stringify(root.mainSettings)
-        property string theme: JSON.stringify(root.theme)
     }
 }

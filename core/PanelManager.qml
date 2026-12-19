@@ -1,7 +1,6 @@
 pragma Singleton
 
 // qmllint disable import
-import Quickshell.Wayland
 import Quickshell.Io
 import Quickshell
 import QtQuick
@@ -17,47 +16,31 @@ Singleton {
             "powerMenu": "PowerMenu",
             "autostart": "AutostartApps",
             "themeSwitcher": "ThemeSwitcher",
-            "settingsUi": "SettingsUI"
+            "settingsUi": "SettingsUI",
+            "network": "Menu_Network",
+            "bluetooth": "Menu_Bluetooth",
+            "tailscale": "Menu_Tailscale"
         })
     property string activePanel
 
-    property bool delaying: false
-
     Loader {
+        id: panelLoader
         active: !!root.activePanel && root.activePanel != ""
         source: !!root.activePanel ? Quickshell.shellPath("panels/" + root.panels[root.activePanel] + ".qml") : ""
     }
 
-    // To prevent the toplevel event from triggering and immediately
-    // closing the open panel whenever switching to a different panel.
-    Timer {
-        id: switchTimer
-        interval: 100
-        onTriggered: root.delaying = false
-    }
-
-    Connections {
-        id: tlconn
-        target: ToplevelManager
-        enabled: !root.delaying
-        function onActiveToplevelChanged() {
-            if (ToplevelManager.activeToplevel != null)
-                root.clearActivePanel();
-        }
-    }
-
     function setActivePanel(name: string): bool {
+        if (panels[name].startsWith("Menu_"))
+            return false;
         if (panels.hasOwnProperty(name)) {
-            delaying = true;
             activePanel = name;
-            switchTimer.running = true;
             return true;
         } else
             return false;
     }
 
     function toggleActivePanel(name: string): bool {
-        if (delaying)
+        if (panels[name].startsWith("Menu_"))
             return false;
         if (activePanel == name) {
             clearActivePanel();
@@ -65,6 +48,20 @@ Singleton {
         } else {
             return setActivePanel(name);
         }
+    }
+
+    function openPanelAt(name: string, x: int, y: int, top = false, ignoreExclusion = false) {
+        activePanel = name;
+        let it = panelLoader.item;
+        it.anchorLeft = true;
+        it.anchorRight = false;
+        it.anchorTop = top;
+        it.anchorBottom = !top;
+
+        it.marginLeft = x;
+        it.marginTop = it.marginBottom = y;
+
+        it.ignoreExclusion = ignoreExclusion;
     }
 
     function clearActivePanel() {
@@ -77,7 +74,11 @@ Singleton {
         }
 
         function toggleLauncher() {
-            PanelManager.toggleActivePanel((Globals.currLayout.useLaunchpad ?? false) ? "launchpad" : "appMenu");
+            return root.toggleActivePanel((Globals.currLayout.useLaunchpad ?? false) ? "launchpad" : "appMenu");
+        }
+
+        function openPanelAt(name: string, x: int, y: int, top: bool, ignoreExclusion: bool) {
+            root.openPanelAt(name, x, y, top ?? false, ignoreExclusion ?? false);
         }
         target: "panel"
     }

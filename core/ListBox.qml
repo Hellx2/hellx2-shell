@@ -33,10 +33,7 @@ ListView {
         required property var index
         bgradius: 5
         onClicked: root.currentIndex = index
-        onDoubleClicked: {
-            console.warn(JSON.stringify(modelData));
-            root.btnClick(JSON.stringify(modelData.data));
-        }
+        onDoubleClicked: root.btnClick(JSON.stringify(modelData.data))
 
         width: root.width
         fontSize: root.fontSize

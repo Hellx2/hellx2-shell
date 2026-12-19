@@ -1,7 +1,5 @@
 import Quickshell
-import Quickshell.Io
 import QtQuick
-import QtCore
 
 QtObject {
     id: root
@@ -16,7 +14,6 @@ QtObject {
     property list<string> _pinnedApps: []
     property string backgroundPath: Quickshell.env("HOME") + "/.local/share/wallpaper.jpg"
 
-    property string _lastMode: "normal"
     property string mode: "normal"
 
     property string theme: Quickshell.shellPath("themes/theme1.json")
@@ -31,42 +28,39 @@ QtObject {
     }
 
     property var layouts: ({
-            "normal": {
-                "bars": [
-                    {
-                        "position": "bottom",
-                        "leftModules": ["launcher", "workspaces", "currentWindow", "spacer", "windows"],
-                        "rightModules": ["player", "spacer", "tray", "pomodoro", "volume", "spacer", "tailscale", "bluetooth", "network", "spacer", "battery", "spacer", "clock"]
-                    }
-                ]
-            },
-            "normalDock": {
-                "extraModules": ["dock"],
-                "useLaunchpad": true,
-                "bars": [
-                    {
-                        "position": "top",
-                        "leftModules": ["launcher", "workspaces", "currentWindow"],
-                        "rightModules": ["player", "spacer", "tray", "pomodoro", "volume", "spacer", "tailscale", "network", "bluetooth", "spacer", "battery", "spacer", "clock"]
-                    }
-                ]
-            },
-            "smallBar": {
-                "bars": [
-                    {
-                        "position": "bottom",
-                        "width": 1000,
-                        "leftModules": ["launcher", "workspaces", "windows"],
-                        "rightModules": ["tray", "volume", "battery", "clock"]
-                    }
-                ]
-            }
-        })
+        "normal": {
+            "bars": [
+                {
+                    "position": "bottom",
+                    "leftModules": ["launcher", "workspaces", "currentWindow", "spacer", "windows"],
+                    "rightModules": ["player", "spacer", "tray", "pomodoro", "volume", "spacer", "tailscale", "bluetooth", "network", "spacer", "battery", "spacer", "clock"]
+                }
+            ]
+        },
+        "normalDock": {
+            "extraModules": ["dock"],
+            "useLaunchpad": true,
+            "bars": [
+                {
+                    "position": "top",
+                    "leftModules": ["launcher", "workspaces", "currentWindow"],
+                    "rightModules": ["player", "spacer", "tray", "pomodoro", "volume", "spacer", "tailscale", "network", "bluetooth", "spacer", "battery", "spacer", "clock"]
+                }
+            ]
+        },
+        "smallBar": {
+            "bars": [
+                {
+                    "position": "bottom",
+                    "width": 1000,
+                    "leftModules": ["launcher", "workspaces", "windows"],
+                    "rightModules": ["tray", "volume", "battery", "clock"]
+                }
+            ]
+        }
+    })
 
     property var extraModules: ({
-            "dock": "rootmodules/Dock.qml"
-        })
-
-    /*
-	    */
+        "dock": "rootmodules/Dock.qml"
+    })
 }

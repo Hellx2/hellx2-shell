@@ -23,7 +23,7 @@ Panel {
             anchors.fill: parent
             onClicked: {
                 if (!!mode.layout)
-                    Globals.settings.mode = mode.layout;
+                    Globals.setValue("mode", mode.layout);
                 PanelManager.clearActivePanel();
             }
         }
