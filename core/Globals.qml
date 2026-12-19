@@ -11,24 +11,37 @@ import QtQuick
 Singleton {
     id: root
 
+    Component.onCompleted: void DesktopEntries.applications
+
     property var settingsPath: Quickshell.env("HOME") + "/.config/h2s/settings.json"
     property alias settings: shellSettings
     property alias theme: shellTheme
     property alias state: shellState
 
     property var currLayout: settings.layouts[settings.mode]
+    property bool settingsReady: false
 
     function setValue(prop: string, value: variant) {
-      settings[prop] = value;
-      writeSettings();
+        settings[prop] = value;
+        writeSettings();
     }
+
+    function loadTheme() {
+        let a = JSON.parse(themefile.text());
+        for (let i of Object.entries(a)) {
+            if (Globals.theme.hasOwnProperty(i[0]))
+            Globals.theme[i[0]] = i[1];
+        }
+        root.state.loadApp = true
+    }
+
     function writeSettings() {
-      let a = Object.getOwnPropertyNames(settings).filter(x => {
-        return !x.endsWith("Changed") && x != "objectName" && typeof settings[x] !== "function";
-      });
-      let x = {};
-      for (let i of a) x[i] = settings[i];
-      settingsfile.setText(JSON.stringify(x));
+        let a = Object.getOwnPropertyNames(settings).filter(x => {
+            return !x.endsWith("Changed") && x != "objectName" && typeof settings[x] !== "function";
+        });
+        let x = {};
+        for (let i of a) x[i] = settings[i];
+        settingsfile.setText(JSON.stringify(x));
     }
 
     ShellSettings {
@@ -44,39 +57,27 @@ Singleton {
         id: shellTheme
     }
 
-    Component.onCompleted: void DesktopEntries.applications
-
     FileView {
-      id: settingsfile
-      path: Qt.resolvedUrl(root.settingsPath)
-      watchChanges: true
-      onLoaded: {
-        for (let i of Object.entries(JSON.parse(this.text()))) {
-            if (Globals.settings.hasOwnProperty(i[0]))
+        id: settingsfile
+        path: Qt.resolvedUrl(root.settingsPath)
+        watchChanges: true
+        onLoaded: {
+            for (let i of Object.entries(JSON.parse(this.text()))) {
+                if (Globals.settings.hasOwnProperty(i[0]))
                 Globals.settings[i[0]] = i[1];
+            }
+            root.settingsReady = true;
+            root.loadTheme();
         }
-        themeloader.active = true;
-      }
-      onFileChanged: reload()
+        onFileChanged: reload()
     }
 
-    Loader {
-        id: themeloader
-        active: false
-        sourceComponent: FileView {
-            id: themefile
-            path: Qt.resolvedUrl(Globals.settings.theme)
-            watchChanges: true
-            onLoaded: {
-                let a = JSON.parse(this.text());
-                for (let i of Object.entries(a)) {
-                    if (Globals.theme.hasOwnProperty(i[0]))
-                        Globals.theme[i[0]] = i[1];
-                }
-                root.state.loadApp = true
-            }
-            onFileChanged: reload()
-        }
+    FileView {
+        id: themefile
+        path: Qt.resolvedUrl(Globals.settings.theme)
+        watchChanges: true
+        onLoaded: if (root.settingsReady) root.loadTheme()
+        onFileChanged: reload()
     }
 
     IpcHandler {
