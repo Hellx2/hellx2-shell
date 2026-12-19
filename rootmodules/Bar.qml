@@ -25,7 +25,7 @@ PanelWindow { //qmllint disable uncreatable-type
             "player": "PlayerWidget",
             "pomodoro": "PomodoroButton",
             "spacer": "Spacer",
-            "tailscale": "Tailscale",
+            "tailscale": Globals.settings.useTailscale ? "Tailscale" : "",
             "tray": "Tray",
             "volume": "Volume",
             "windows": "Windows",
@@ -87,7 +87,10 @@ PanelWindow { //qmllint disable uncreatable-type
             model: root.leftModules
             Loader {
                 required property var modelData
-                source: Quickshell.shellPath("barWidgets/" + root.components[typeof modelData === "string" ? modelData : modelData["type"]] + ".qml")
+                source: {
+                    let x = root.components[typeof modelData === "string" ? modelData : modelData["type"]];
+                    return x == "" ? null : Quickshell.shellPath("barWidgets/" + x + ".qml");
+                }
                 Component.onCompleted: {
                     if (typeof modelData != "string") {
                         for (let i of Object.entries(modelData.props))
@@ -112,7 +115,10 @@ PanelWindow { //qmllint disable uncreatable-type
             model: root.rightModules
             Loader {
                 required property var modelData
-                source: Quickshell.shellPath("barWidgets/" + root.components[typeof modelData === "string" ? modelData : modelData["type"]] + ".qml")
+                source: {
+                    let x = root.components[typeof modelData === "string" ? modelData : modelData["type"]];
+                    return x == "" ? "" : Quickshell.shellPath("barWidgets/" + x + ".qml");
+                }
                 Component.onCompleted: {
                     if (typeof modelData != "string") {
                         for (let i of Object.entries(modelData.props))

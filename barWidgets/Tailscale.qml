@@ -5,6 +5,7 @@ import Quickshell
 import qs.core
 
 QButton {
+    visible: Globals.settings.useTailscale
     id: root
 
     property bool showMenu: false

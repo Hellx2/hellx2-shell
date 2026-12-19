@@ -90,6 +90,6 @@ QButton {
             y: 2 + (1 - Math.max(Globals.state.batteryPercentage - 0.875, 0) / 0.125) * 2
         }
     }
-    content: (UPower.onBattery ? '-' : '+') + ' ' + (root.timeMode ? `(${UPower.onBattery ? Math.floor(device.timeToEmpty / 3600) : Math.floor(device.timeToFull / 3600)}` + `:${String(Math.floor(UPower.onBattery ? device.timeToEmpty / 60 % 60 : device.timeToFull / 60 % 60)).padStart(2, 0)})` : `${Math.round(device.percentage * 100)}%`)
+    content: (UPower.onBattery ? '-' : '+') + ' ' + (root.timeMode ? `(${UPower.onBattery ? Math.floor(device.timeToEmpty / 3600) : Math.floor(device.timeToFull / 3600)}` + `:${String(Math.floor(UPower.onBattery ? device.timeToEmpty / 60 % 60 : device.timeToFull / 60 % 60)).padStart(2, 0)})` : `${Math.round(device?.percentage * 100)}%`)
     
 }

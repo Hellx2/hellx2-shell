@@ -23,6 +23,8 @@ QtObject {
     property int pomodoroLongBreak: 15 * 60
     property int pomodoroLongBreakOn: 4
 
+    property bool useTailscale: false
+
     function getPrimaryScreen() {
         return Quickshell.screens.find(x => x.name == root.primaryScreen) || Quickshell.screens[Quickshell.screens.length - 1];
     }

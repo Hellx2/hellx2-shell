@@ -32,22 +32,11 @@ ShellRoot {
         value: "io.github.hellx2"
     }
 
-    Timer {
-        id: startTimer
-        interval: 500
-        running: true
-        repeat: false
-        onTriggered: appLoader.active = true
-    }
-
-    Loader {
-        asynchronous: true
-        sourceComponent: Background {}
-    }
+    Background {}
 
     Loader {
         id: appLoader
-        active: false
+        active: Globals.state.loadApp ?? false
         sourceComponent: Scope {
             Variants {
                 model: [...(Globals.currLayout["extraModules"] ?? [])]

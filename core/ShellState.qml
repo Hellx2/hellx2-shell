@@ -5,9 +5,12 @@ import Quickshell.Services.UPower
 
 Scope {
     id: root
+
+    property bool loadApp: false
+
     Process {
         id: getTailscaleStatus
-        running: true
+        running: Globals.settings?.useTailscale ?? false
         command: ["tailscale", "status"]
         onExited: c => root.tailscaleOn = !c
     }
@@ -17,15 +20,15 @@ Scope {
     Timer {
         interval: 120000
         repeat: true
-        running: true
+        running: Globals.settings?.useTailscale ?? false
 
         onTriggered: getTailscaleStatus.running = true
     }
 
     property bool tailscaleOn: false
 
-    property UPowerDevice batteryDevice: UPower.devices.values.find((x) => x.isLaptopBattery)
-    property double batteryPercentage: batteryDevice?.percentage
+    property UPowerDevice batteryDevice: UPower.devices.values.find((x) => x.isLaptopBattery) ?? null
+    property double batteryPercentage: batteryDevice?.percentage ?? 0
 
     property bool batteryWarn1: false
 

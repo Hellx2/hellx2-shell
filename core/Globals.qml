@@ -66,8 +66,6 @@ Singleton {
         sourceComponent: FileView {
             id: themefile
             path: Qt.resolvedUrl(Globals.settings.theme)
-            blockLoading: true
-            blockAllReads: true
             watchChanges: true
             onLoaded: {
                 let a = JSON.parse(this.text());
@@ -75,6 +73,7 @@ Singleton {
                     if (Globals.theme.hasOwnProperty(i[0]))
                         Globals.theme[i[0]] = i[1];
                 }
+                root.state.loadApp = true
             }
             onFileChanged: reload()
         }
