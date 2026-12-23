@@ -19,7 +19,8 @@ Singleton {
             "settingsUi": "SettingsUI",
             "network": "Menu_Network",
             "bluetooth": "Menu_Bluetooth",
-            "tailscale": "Menu_Tailscale"
+            "tailscale": "Menu_Tailscale",
+            "pomodoro": "Menu_Pomodoro"
         })
     property string activePanel
 

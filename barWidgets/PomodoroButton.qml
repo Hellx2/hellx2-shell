@@ -2,24 +2,21 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell
 import qs.core
-import qs.rootmodules
 
 QButton {
-    id: btn1
+    id: root
+    readonly property var win: QsWindow.window
+    property var settings:Globals.state.pomodoro
     clip: true
-    enabled: Pomodoro.buttonEnabled
-    content: " " + String((Pomodoro.countdown - Pomodoro.countdown % 3600) / 3600).padStart(2, 0) + ":" + String((Pomodoro.countdown % 3600 - Pomodoro.countdown % 60) / 60).padStart(2, 0) + ":" + String(Pomodoro.countdown % 60).padStart(2, 0)
-    fgcolor: Pomodoro.col
+    content: " " + String((settings.countdown - settings.countdown % 3600) / 3600).padStart(2, 0) + ":" + String((settings.countdown % 3600 - settings.countdown % 60) / 60).padStart(2, 0) + ":" + String(settings.countdown % 60).padStart(2, 0)
+    fgcolor: settings.col
     rowSpacing: 0
-    onClicked: {
-        Pomodoro.onTopBar = QsWindow.window.anchors.top;
-        Pomodoro.showPomodoro = true;
-    }
+    onClicked: PanelManager.openPanelAt("pomodoro", win.mapFromItem(this, 0, 0).x + win.margins.left + width / 2 - 200, 10, win.anchors.top, false)
     txtVisible: hovered
     shapeData: [path1, path2]
     ShapePath {
         id: path1
-        strokeColor: Pomodoro.col
+        strokeColor: root.settings.col
         strokeWidth: 3
         fillColor: "transparent"
         PathAngleArc {
@@ -35,8 +32,8 @@ QButton {
         id: path2
         startX: 10
         startY: 2
-        strokeColor: Pomodoro.col
-        fillColor: Pomodoro.col
+        strokeColor: root.settings.col
+        fillColor: root.settings.col
         PathLine {
             x: 10
             y: 10
@@ -48,7 +45,7 @@ QButton {
             centerX: 10
             centerY: 10
             startAngle: -90
-            sweepAngle: (1 - Pomodoro.arcWidth / 100) * 360
+            sweepAngle: (1 - root.settings.arcWidth / 100) * 360
         }
         PathLine {
             x: 10

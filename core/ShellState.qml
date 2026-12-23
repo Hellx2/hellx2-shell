@@ -1,4 +1,6 @@
+pragma ComponentBehavior: Bound
 import QtQuick
+import QtCore
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
@@ -43,9 +45,54 @@ Scope {
     property bool batteryWarn1: false
 
     onBatteryPercentageChanged: {
-      if (batteryDevice.onBattery && batteryPercentage < 0.2 && !batteryWarn1) {
-        Quickshell.execDetached(["notify-send", "WARNING: Low battery", "Battery at 20%, plug in soon."])
-        batteryWarn1 = true;
-      } else if (!batteryDevice.onBattery) batteryWarn1 = false;
+        if (batteryDevice.onBattery && batteryPercentage < 0.2 && !batteryWarn1) {
+            Quickshell.execDetached(["notify-send", "WARNING: Low battery", "Battery at 20%, plug in soon."])
+            batteryWarn1 = true;
+        } else if (!batteryDevice.onBattery) batteryWarn1 = false;
+    }
+
+    property alias pomodoro: pomodoroLoader.item
+    Timer {
+        running: true
+        interval: 200
+        onTriggered: pomodoroLoader.active = true;
+    }
+    Loader {
+        id: pomodoroLoader
+        active: false
+        sourceComponent: Scope {
+            id: pomodoroScope
+            property var countdown: Globals.settings.pomodoroDefaultCountdown
+            property var isBreak: false
+            property var breaknum: 0
+            property var col: Globals.theme["pomodoro_" + (isBreak ? "break" : "normal")]
+            property var countdown_timer: countdownTimer
+            property var arcWidth: Math.min(countdown / Globals.settings["pomodoro" + (!isBreak ? "DefaultCountdown" : (breakNumber % Globals.settings.pomodoroLongBreakOn == 0 ? "LongBreak" : "ShortBreak"))] * 100, 100)
+
+
+            Settings {
+                property alias countdown: pomodoroScope.countdown
+                property alias isBreak: pomodoroScope.isBreak
+                property alias breaknum: pomodoroScope.breaknum
+            }
+
+            Timer {
+                id: countdownTimer
+                running: false
+                repeat: true
+                onTriggered: {
+                    pomodoroScope.countdown -= 1;
+                    if (pomodoroScope.countdown <= 0) {
+                        pomodoroScope.isBreak = !pomodoroScope.isBreak;
+                        if (pomodoroScope.isBreak) {
+                            pomodoroScope.breakNumber += 1;
+                            pomodoroScope.countdown = Globals.settings["pomodoro" + (pomodoroScope.breakNumber % Globals.settings.pomodoroLongBreakOn == 0 ? "LongBreak" : "ShortBreak")];
+                        } else
+                        pomodoroScope.countdown = Globals.settings.pomodoroDefaultCountdown;
+                        Quickshell.execDetached(["notify-send", root.isBreak ? `Take a ${pomodoroScope.breakNumber % Globals.settings.pomodoroLongBreakOn == 0 ? "long" : "short"} break!` : "Back to work!"]);
+                    }
+                }
+            }
+        }
     }
 }
