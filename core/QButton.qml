@@ -10,7 +10,6 @@ import Quickshell.Widgets
 MouseArea {
     id: root
 
-    clip: true
     hoverEnabled: true
 
     property int shapeWidth: 20
@@ -23,7 +22,9 @@ MouseArea {
     property var shapeData: []
     property alias contentItem: txt1
     property alias iconItem: iconimg
+    property alias imgItem: img
     property alias rowItem: row1
+    property bool useImage: false
 
     property bool animateWidth: true
 
@@ -37,6 +38,7 @@ MouseArea {
 
     property double sidePad: 5
     property double textPad: 0
+    property double vertPad: 5
     property double bgradius: height / 2
 
     property color bgcolor: containsPress ? Globals.theme.button_bg_down : (containsMouse ? Globals.theme.button_bg_hover : Globals.theme.button_bg)
@@ -48,8 +50,8 @@ MouseArea {
 
     property alias hovered: root.containsMouse
 
-    width: (txtVisible ? txt1.width + rowSpacing : 0) + (shapeVisible ? 20 + rowSpacing : 0) + (iconVisible ? iconSize + rowSpacing : 0) + sidePad * 2 - rowSpacing
-    height: iconSize + 10
+    width: (txtVisible ? txt1.width : 0) + (shapeVisible ? 20 : 0) + (iconVisible ? iconSize : 0) + sidePad * 2 + rowSpacing * (txtVisible + shapeVisible + iconVisible - 1)
+    height: iconSize + vertPad * 2
 
     Rectangle {
         anchors.fill: parent
@@ -61,6 +63,8 @@ MouseArea {
         id: row1
         anchors.leftMargin: root.sidePad
         anchors.rightMargin: root.sidePad
+        anchors.topMargin: root.vertPad
+        anchors.bottomMargin: root.vertPad
         spacing: root.rowSpacing
         anchors.fill: parent
         Loader {
@@ -74,12 +78,25 @@ MouseArea {
                 data: root.shapeData
             }
         }
-        IconImage {
+        Loader {
             id: iconimg
-            source: root.icon ?? ""
-            visible: root.iconVisible
-            implicitSize: root.iconSize
+            active: root.iconVisible && !root.useImage
             anchors.verticalCenter: parent.verticalCenter
+            sourceComponent: IconImage {
+                source: root.icon ?? ""
+                implicitSize: root.iconSize
+            }
+        }
+        Loader {
+            id: img
+            active: root.iconVisible && root.useImage
+            anchors.verticalCenter: parent.verticalCenter
+
+            sourceComponent: Image {
+                source: root.icon ?? ""
+                width: root.iconSize
+                height: root.iconSize
+            }
         }
         NText {
             id: txt1

@@ -5,6 +5,7 @@ import QtQuick.Shapes
 
 QButton {
     id: btn1
+    clip: true
     SystemClock {
         id: clock
         precision: SystemClock.Minutes

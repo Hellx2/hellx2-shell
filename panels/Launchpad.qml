@@ -7,83 +7,87 @@ import QtQuick.Controls
 import qs.core
 
 Panel {
-    id: mainwin
+    id: root
     fillScreen: true
     onVisibleChanged: mainInput.text = ""
+    function run(entry) {
+        let hist = JSON.parse(Globals.settings.history);
+        hist[entry.id] = (hist[entry.id] ?? 0) + 1;
+        Globals.setValue("history", JSON.stringify(hist));
+
+        Quickshell.execDetached(entry.command);
+        PanelManager.clearActivePanel();
+    }
 
     Column {
         width: parent.width * 3 / 4
-        height: parent.height - 80
+        height: parent.height
         anchors.centerIn: parent
         spacing: 30
 
+        // NOTE: Using Rectangle here instead of having clipping on GridView to reduce workload in drawing, as
+        // clipping requires far more resources than it may suggest.
         Rectangle {
-            id: topRow
-            height: 50
-            width: parent.width / 4
-            radius: height / 2
-            color: Globals.theme.input_bg
-            border {
-                width: 1
-                color: Globals.theme.dark ? Qt.lighter(color) : Qt.darker(color)
-            }
-            anchors.horizontalCenter: parent.horizontalCenter
-            Row {
-                anchors.leftMargin: 5
-                anchors.rightMargin: 5
-                spacing: 5
-                anchors.fill: parent
-                IconImage {
-                    source: Quickshell.iconPath("edit-find", true)
-                    implicitSize: 24
-                    anchors.verticalCenter: parent.verticalCenter
+            z: 5
+            width: parent.width
+            height: 125
+            color: Globals.theme.bgcol
+            Rectangle {
+                id: topRow
+                anchors.centerIn: parent
+                height: 50
+                width: parent.width / 4
+                radius: height / 2
+                color: Globals.theme.input_bg
+                border {
+                    width: 1
+                    color: (Globals.theme.dark ? Qt.lighter : Qt.darker)(color)
                 }
-                NInput {
-                    id: mainInput
-                    focus: true
-                    font.bold: false
-                    width: parent.width - 30
-                    fontSize: 18
-                    height: parent.height
-                    Keys.onDownPressed: gv.moveCurrentIndexDown()
-                    Keys.onUpPressed: gv.moveCurrentIndexUp()
-                    Keys.onLeftPressed: gv.moveCurrentIndexLeft()
-                    Keys.onRightPressed: gv.moveCurrentIndexRight()
-                    Keys.onEscapePressed: {
-                        text = "";
-                        PanelManager.clearActivePanel();
+                Row {
+                    anchors.leftMargin: 5
+                    anchors.rightMargin: 5
+                    spacing: 5
+                    anchors.fill: parent
+                    IconImage {
+                        source: Quickshell.iconPath("edit-find", true)
+                        implicitSize: 24
+                        anchors.verticalCenter: parent.verticalCenter
                     }
-                    font.family: "Red Hat Display"
-                    bgcolor: "transparent"
+                    NInput {
+                        id: mainInput
+                        focus: true
+                        font.bold: false
+                        width: parent.width - 30
+                        fontSize: 18
+                        height: parent.height
+                        Keys.onDownPressed: gv.moveCurrentIndexDown()
+                        Keys.onUpPressed: gv.moveCurrentIndexUp()
+                        Keys.onLeftPressed: gv.moveCurrentIndexLeft()
+                        Keys.onRightPressed: gv.moveCurrentIndexRight()
+                        Keys.onEscapePressed: {
+                            text = "";
+                            PanelManager.clearActivePanel();
+                        }
+                        font.family: "Red Hat Display"
+                        bgcolor: "transparent"
 
-                    onAccepted: {
-                        Quickshell.execDetached(gv.model.values[gv.currentIndex].command);
-                        PanelManager.clearActivePanel();
+                        onAccepted: root.run(gv.model.values[gv.currentIndex])
                     }
                 }
             }
         }
 
+        // TODO: Replace this scrollable grid-view with a multi-page StackView of Grids.
         GridView {
             id: gv
-            ScrollBar.vertical: ScrollBar {}
-            clip: true
             cellWidth: width / 10
             cellHeight: cellWidth
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width - 10
-            height: parent.height - 75
+            height: parent.height - 155
 
             model: ScriptModel {
-                values: [...DesktopEntries.applications.values].sort((a, b) => {
-                    let A = a.name.toUpperCase();
-                    let B = b.name.toUpperCase();
-                    if (A < B)
-                        return -1;
-                    else if (A > B)
-                        return 1;
-                    return 0;
-                }).filter(x => x.id.toLowerCase().includes(mainInput.text.toLowerCase()) || x.name.toLowerCase().includes(mainInput.text.toLowerCase()))
+                values: Globals.state.desktopEntries.filter(x => x.id.toLowerCase().includes(mainInput.text.toLowerCase()) || x.name.toLowerCase().includes(mainInput.text.toLowerCase()))
                 onValuesChanged: gv.currentIndex = 0
             }
             keyNavigationEnabled: true
@@ -96,13 +100,13 @@ Panel {
                 QButton {
                     bgradius: 10
                     anchors.horizontalCenter: parent.horizontalCenter
-                    bgcolor: col.GridView.isCurrentItem ? (Globals.theme.dark ? Qt.lighter : Qt.darker)(Globals.theme.active_item, hovered ? 1.8 : 1.5) : (hovered ? Globals.theme.button_bg_hover : Globals.theme.button_bg)
-                    onClicked: {
-                        Quickshell.execDetached(modelData.command);
-                        PanelManager.clearActivePanel();
-                    }
+                    bgcolor: col.GridView.isCurrentItem ? (Globals.theme.dark ? Qt.lighter : Qt.darker)(Globals.theme.active_item, hovered ? 1.8 : 1.5) : Globals.theme["button_bg" + (hovered ? "_hover" : "")]
+                    onClicked: root.run(modelData)
+                    useImage: true
                     icon: Quickshell.iconPath(modelData.icon, true)
-                    iconSize: col.width * 3 / 4
+                    iconSize: col.width / 2
+                    vertPad: col.width / 8
+                    sidePad: col.width / 8
                     animateWidth: false
                 }
                 NText {

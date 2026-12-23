@@ -72,13 +72,14 @@ PanelWindow {
                         duration: 100
                     }
                 }
-                IconImage {
+                Image {
                     id: img
                     anchors.centerIn: parent
-                    implicitSize: ma2.containsMouse ? 62.5 : 50
+                    width: ma2.containsMouse ? 62.5 : 50
+                    height: width
                     opacity: ma2.activeWin != -1 ? 1.0 : (ma2.containsMouse ? 0.9 : 0.6)
                     source: Quickshell.iconPath(DesktopEntries.byId(ma2.modelData)?.icon, true)
-                    Behavior on implicitSize {
+                    Behavior on width {
                         NumberAnimation {
                             duration: 100
                         }
@@ -177,13 +178,14 @@ PanelWindow {
                         duration: 100
                     }
                 }
-                IconImage {
+                Image {
                     id: img1
                     anchors.centerIn: parent
-                    implicitSize: ma1.containsMouse ? 62.5 : 50
+                    width: ma1.containsMouse ? 62.5 : 50
+                    height: width
                     opacity: ma1.modelData.activated ? 1.0 : (ma1.containsMouse ? 0.9 : 0.6)
                     source: Quickshell.iconPath(DesktopEntries.byId(ma1.modelData.appId)?.icon, true)
-                    Behavior on implicitSize {
+                    Behavior on width {
                         NumberAnimation {
                             duration: 100
                         }

@@ -5,6 +5,7 @@ QtObject {
     id: root
 
     property string primaryScreen: "DP-1"
+    property var history: '{}'
 
     property int brightnessTimeout: 10
     property int lockTimeout: 930

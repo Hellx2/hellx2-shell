@@ -27,7 +27,6 @@ ListView {
 
     delegate: QButton {
         id: nbtn
-        clip: false
         animateWidth: false
         required property var modelData
         required property var index

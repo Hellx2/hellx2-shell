@@ -17,27 +17,13 @@ Panel {
 
     onVisibleChanged: mainInput.text = ""
 
-    // For some reason, settings objects can't really store
-    // anything other than primitive types like numbers and
-    // strings, so this has to be converted between a JSON
-    // string and an object constantly.
-    property var history: '{"audacity": 1}'
-
-    Settings {
-        id: settings
-        property alias history: root.history
-    }
-
-    property var model: [...DesktopEntries.applications.values]
-
     function run(entry) {
-        let hist = JSON.parse(history);
+        let hist = JSON.parse(Globals.settings.history);
         hist[entry.id] = (hist[entry.id] ?? 0) + 1;
-        history = JSON.stringify(hist);
+        Globals.setValue("history", JSON.stringify(hist));
 
         Quickshell.execDetached(entry.command);
         PanelManager.clearActivePanel();
-        mainInput.text = "";
     }
 
     Column {
@@ -81,15 +67,7 @@ Panel {
                 width: parent.width * 5 / 8 - 5
                 height: parent.height
                 model: ScriptModel {
-                    values: root.model.sort((a, b) => {
-                        let hist = JSON.parse(root.history);
-                        let A = a.name.toUpperCase();
-                        let B = b.name.toUpperCase();
-                        return ((a, b) => {
-                                let rv = (!!hist[a.id] && (!hist[b.id] || (hist[a.id] > hist[b.id]))) ? -1 : ((!hist[a.id] || hist[b.id] > hist[a.id]) ? 1 : 0);
-                                return rv;
-                            })(a, b) || (A < B ? -1 : (A > B ? 1 : 0));
-                    }).filter(x => [x.id, x.name].filter(a => a.toLowerCase().includes(mainInput.text.toLowerCase())).length > 0).map(x => ({
+                    values: Globals.state.desktopEntries.filter(x => [x.id, x.name].filter(a => a.toLowerCase().includes(mainInput.text.toLowerCase())).length > 0).map(x => ({
                                 "icon": x.icon,
                                 "text": x.name,
                                 "subtext": x.genericName,

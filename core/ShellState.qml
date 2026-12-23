@@ -15,6 +15,16 @@ Scope {
         onExited: c => root.tailscaleOn = !c
     }
 
+    property var desktopEntries: [...DesktopEntries.applications.values].sort((a, b) => {
+        let hist = JSON.parse(Globals.settings.history);
+        let A = a.name.toUpperCase();
+        let B = b.name.toUpperCase();
+        return ((a, b) => {
+            let rv = (!!hist[a.id] && (!hist[b.id] || (hist[a.id] > hist[b.id]))) ? -1 : ((!hist[a.id] || hist[b.id] > hist[a.id]) ? 1 : 0);
+            return rv;
+        })(a, b) || (A < B ? -1 : (A > B ? 1 : 0));
+    })
+
     // Only really need to check every 2 minutes, every
     // minute could work too, but it's not necessary.
     Timer {

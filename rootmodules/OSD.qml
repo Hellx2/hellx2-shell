@@ -67,7 +67,8 @@ Scope {
     }
 
     Connections {
-        target: Pipewire.defaultAudioSink?.audio
+        enabled: !!Pipewire.defaultAudioSink
+        target: Pipewire.defaultAudioSink?.audio ?? null
 
         function onVolumeChanged() {
             root.osd = 5; //Player

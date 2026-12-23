@@ -15,6 +15,7 @@ TextField {
     verticalAlignment: Text.AlignVCenter
     padding: 0
     color: fgcolor
+    renderType: TextInput.NativeRendering
 
     font {
         family: root.fontFamily

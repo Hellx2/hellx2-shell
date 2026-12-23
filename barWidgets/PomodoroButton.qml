@@ -6,6 +6,7 @@ import qs.rootmodules
 
 QButton {
     id: btn1
+    clip: true
     enabled: Pomodoro.buttonEnabled
     content: " " + String((Pomodoro.countdown - Pomodoro.countdown % 3600) / 3600).padStart(2, 0) + ":" + String((Pomodoro.countdown % 3600 - Pomodoro.countdown % 60) / 60).padStart(2, 0) + ":" + String(Pomodoro.countdown % 60).padStart(2, 0)
     fgcolor: Pomodoro.col
