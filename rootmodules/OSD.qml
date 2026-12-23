@@ -6,7 +6,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
-import Quickshell.Wayland
 import Quickshell.Widgets
 
 import qs.core
@@ -14,32 +13,30 @@ import qs.core
 Scope {
     id: root
 
-    Timer {
-        id: osd_hidetimer
-        interval: 1000
-        onTriggered: {
-            root.currentOsd = 0;
-        }
-    }
+    // None = 0, Brightness = 1, Player = 2, PlayerNext = 3, PlayerPrev = 4, Volume = 5
+    property int osd: 0
+    property var currentBrightness: 50
+
+    property MprisPlayer activePlayer: Mpris.players.values.find((x) => x.canPlay);
 
     IpcHandler {
         function playPause() {
-            Mpris.players.values[0].togglePlaying();
-            root.currentOsd = 2; // Player
-            osd_hidetimer.restart();
+            root.activePlayer.togglePlaying();
+            root.osd = 2; // Player
+            hideTimer.restart();
         }
         function next() {
-            if (Mpris.players.values[0].canGoNext) {
-                Mpris.players.values[0].next();
-                root.currentOsd = 3; // PlayerNext
-                osd_hidetimer.restart();
+            if (root.activePlayer.canGoNext) {
+                root.activePlayer.next();
+                root.osd = 3; // PlayerNext
+                hideTimer.restart();
             }
         }
         function prev() {
-            if (Mpris.players.values[0].canGoPrevious) {
-                Mpris.players.values[0].previous();
-                root.currentOsd = 4; // PlayerPrev
-                osd_hidetimer.restart();
+            if (root.activePlayer.canGoPrevious) {
+                root.activePlayer.previous();
+                root.osd = 4; // PlayerPrev
+                hideTimer.restart();
             }
         }
         target: "players"
@@ -48,15 +45,15 @@ Scope {
     Process {
         id: setBrightnessProc
         property var setBrightnessTo
-        command: ["fish", "-c", `brightnessctl s ${setBrightnessTo} &>/dev/null; math "$(brightnessctl g)/$(brightnessctl m)*100"`]
+        command: ["fish", "-c", `brightnessctl s ${setBrightnessTo} &>/dev/null; math "$(brightnessctl g)/$(brightnessctl m)"`]
 
         running: false
 
         stdout: StdioCollector {
             onStreamFinished: {
-                root.osd.currentBrightness = Number(this.text);
-                root.osd.currentOsd = 1; // Brightness
-                osd_hidetimer.restart();
+                root.currentBrightness = Number(this.text);
+                root.osd = 1; // Brightness
+                hideTimer.restart();
             }
         }
     }
@@ -69,153 +66,106 @@ Scope {
         target: "brightness"
     }
 
-    // Bind the pipewire node so its volume will be tracked
-    PwObjectTracker {
-        objects: [Pipewire.defaultAudioSink]
-    }
+    Connections {
+        target: Pipewire.defaultAudioSink?.audio
 
-    // None = 0, Brightness = 1, Player = 2, PlayerNext = 3, PlayerPrev = 4, Volume = 5
-    property int currentOsd: 0
+        function onVolumeChanged() {
+            root.osd = 5; //Player
+            hideTimer.restart();
+        }
 
-    property var currentBrightness: 50
-    property bool isPlaying: false
-
-    // Delay to allow Pipewire time to initialise
-    Timer {
-        running: true
-        repeat: false
-        interval: 100
-        onTriggered: root.loaderActive = true
+        function onMutedChanged() {
+            root.osd = 5; //Player
+            hideTimer.restart();
+        }
     }
 
     Timer {
         id: hideTimer
         interval: 1000
         onTriggered: {
-            root.currentOsd = 0;
+            root.osd = 0;
         }
     }
 
-    property bool loaderActive: false
-    Loader {
-        active: root.loaderActive
-        sourceComponent: Item {
-            id: sourceComponent
+    PanelWindow {
+        visible: root.osd != 0
 
-            Connections {
-                target: Pipewire.defaultAudioSink?.audio
+        anchors.bottom: true
+        margins.bottom: screen.height / 5
+        exclusiveZone: 0
+        implicitWidth: 400
+        implicitHeight: 50
+        color: "transparent"
 
-                function onVolumeChanged() {
-                    root.currentOsd = 5; //Player
-                    hideTimer.restart();
-                }
-
-                function onMutedChanged() {
-                    root.currentOsd = 5; //Player
-                    hideTimer.restart();
-                }
+        Rectangle {
+            anchors.fill: parent
+            color: Globals.theme.bgcol
+            border {
+                width: 1
+                color: Globals.theme.border
             }
-
-            LazyLoader {
-                active: root.currentOsd == 5 || root.currentOsd == 1 // Volume or Brightness OSD
-
-                PanelWindow {
-                    WlrLayershell.layer: WlrLayer.Overlay
-                    screen: Globals.settings.getPrimaryScreen()
-                    anchors.bottom: true
-                    margins.bottom: screen.height / 5
-                    exclusiveZone: 0
-
-                    implicitWidth: 400
-                    implicitHeight: 50
-
-                    color: "transparent"
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: height / 2
-                        color: Globals.theme.bgcol
-
-                        Row {
-                            width: parent.width - 25
-                            anchors {
-                                verticalCenter: parent.verticalCenter
-                                left: parent.left
-                                leftMargin: 10
-                                rightMargin: 15
-                            }
-
-                            Image {
-                                width: 30
-                                height: 30
-                                source: root.currentOsd == 5 ? ("/usr/share/icons/Papirus/24x24/symbolic/status/audio-volume-" + (Pipewire.defaultAudioSink?.audio.muted ?? true ? "muted" : "high") + "-symbolic.svg") : "/usr/share/icons/Papirus/64x64/apps/brightness.svg"
-                            }
-
-                            Rectangle {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - parent.children[0].width - parent.spacing
-
-                                height: 10
-                                radius: 20
-                                color: (Globals.theme.dark ? Qt.lighter : Qt.darker)(Globals.theme.bgcol)
-
-                                Rectangle {
-                                    anchors {
-                                        left: parent.left
-                                        top: parent.top
-                                        bottom: parent.bottom
-                                    }
-
-                                    color: root.currentOsd == 5 ? (Pipewire.defaultAudioSink?.audio.muted ?? true ? Globals.theme.inactive_item : Globals.theme.accent) : Globals.theme.accent
-
-                                    width: parent.width * (root.currentOsd == 5 ? Pipewire.defaultAudioSink?.audio.volume ?? 0 : root.currentBrightness / 100)
-                                    radius: parent.radius
-                                }
-                            }
-                        }
+            radius: height / 2
+            Loader {
+                anchors.fill: parent
+                anchors.leftMargin: 20
+                anchors.rightMargin: 20
+                active: root.osd == 2 || root.osd == 3 || root.osd == 4
+                sourceComponent: Row {
+                    spacing: 10
+                    NText {
+                        visible: root.osd != 1 && root.osd != 5
+                        anchors.verticalCenter: parent.verticalCenter
+                        fontSize: root.osd == 2 ? (root.activePlayer.isPlaying ? 25 : 30) : 30
+                        width: 20
+                        horizontalAlignment: Text.AlignHCenter
+                        text: [root.activePlayer.isPlaying ? "▶" : "⏸", "⇥", "⇤"][root.osd - 2]
+                    }
+                    IconImage {
+                        anchors.verticalCenter: parent.verticalCenter
+                        source: Quickshell.iconPath(DesktopEntries.byId(root.activePlayer.desktopEntry)?.icon, true)
+                        implicitSize: 25
+                    }
+                    NText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        fontSize: 16
+                        text: root.activePlayer.trackTitle || "Unknown"
+                        width: 295
+                        elide: Text.ElideRight
                     }
                 }
             }
             Loader {
-                active: root.currentOsd == 2 || root.currentOsd == 3 || root.currentOsd == 4 // PlayerNext || PlayerPrev
-                sourceComponent: PanelWindow {
-                    anchors.bottom: true
-                    margins.bottom: screen.height / 5
-                    exclusiveZone: 0
-                    implicitWidth: 400
-                    implicitHeight: 50
-                    color: "transparent"
+                active: root.osd == 1 || root.osd == 5
+                width: parent.width - 25
+                anchors {
+                    verticalCenter: parent.verticalCenter
+                    left: parent.left
+                    leftMargin: 10
+                    rightMargin: 15
+                }
+
+                sourceComponent: Row {
+                    Image {
+                        width: 30
+                        height: 30
+                        sourceSize: Qt.size(24, 24)
+                        source: Quickshell.iconPath(root.osd == 5 ? ("audio-volume-" + (Pipewire.defaultAudioSink?.audio.muted ?? true ? "muted" : "high") + "-symbolic") : "brightness", true)
+                    }
 
                     Rectangle {
-                        anchors.fill: parent
-                        color: Globals.theme.bgcol
-                        border {
-                            width: 1
-                            color: (Globals.theme.dark ? Qt.lighter : Qt.darker)(color)
-                        }
-                        radius: height / 2
-                        Row {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - parent.children[0].width - parent.spacing
+
+                        height: 10
+                        radius: 20
+                        color: (Globals.theme.dark ? Qt.lighter : Qt.darker)(Globals.theme.bgcol)
+
+                        Rectangle {
                             anchors.fill: parent
-                            spacing: 10
-                            anchors.leftMargin: 20
-                            anchors.rightMargin: 20
-                            NText {
-                                anchors.verticalCenter: parent.verticalCenter
-                                fontSize: root.currentOsd == 2 ? (Mpris.players.values[0].isPlaying ? 25 : 30) : 30
-                                width: 20
-                                horizontalAlignment: Text.AlignHCenter
-                                text: root.currentOsd == 2 ? (Mpris.players.values[0].isPlaying ? "▶" : "⏸") : (root.currentOsd == 3 ? "⇥" : "⇤")
-                            }
-                            IconImage {
-                                anchors.verticalCenter: parent.verticalCenter
-                                source: Quickshell.iconPath(DesktopEntries.byId(Mpris.players.values[0].desktopEntry)?.icon, true)
-                                implicitSize: 25
-                            }
-                            NText {
-                                anchors.verticalCenter: parent.verticalCenter
-                                fontSize: 16
-                                text: (Mpris.players.values[0].trackTitle || "Unknown")
-                            }
+                            anchors.rightMargin: parent.width * (1 - (root.osd == 5 ? Pipewire.defaultAudioSink?.audio.volume ?? 0 : root.currentBrightness))
+                            radius: parent.radius
+                            color: Globals.theme[root.osd == 5 ? (Pipewire.defaultAudioSink?.audio.muted ?? true ? "inactive_item" : "accent") : "accent"]
                         }
                     }
                 }
