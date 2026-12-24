@@ -101,4 +101,20 @@ Singleton {
         }
         target: "settings"
     }
+    property var components: ({
+            "battery": "Battery",
+            "bluetooth": "BluetoothButton",
+            "clock": "Clock",
+            "currentWindow": "CurrentWindow",
+            "launcher": "Launcher",
+            "network": "Network",
+            "player": "PlayerWidget",
+            "pomodoro": "PomodoroButton",
+            "spacer": "Spacer",
+            "tailscale": Globals.settings.useTailscale ? "Tailscale" : "",
+            "tray": "Tray",
+            "volume": "Volume",
+            "windows": "Windows",
+            "workspaces": "Workspaces"
+        })
 }

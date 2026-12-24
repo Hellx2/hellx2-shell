@@ -34,44 +34,43 @@ ShellRoot {
 
     Background {}
 
-    Loader {
+    LazyLoader {
         id: appLoader
-        active: Globals.state.loadApp ?? false
-        sourceComponent: Scope {
+        loading: Globals.state.loadApp ?? false
+        Scope {
             Variants {
                 model: [...(Globals.currLayout["extraModules"] ?? [])]
-                delegate: Loader {
+                delegate: LazyLoader {
                     required property var modelData
-                    asynchronous: true
+                    loading: true
                     source: Quickshell.shellPath(Globals.settings.extraModules[modelData])
                 }
             }
-
             Variants {
-                model: Globals.currLayout["bars"]
+                id: v1
+                model: Quickshell.screens
                 delegate: Variants {
-                    id: v1
+                    id: v2
                     required property var modelData
-
-                    model: Quickshell.screens
+                    model: Globals.currLayout["bars"]
                     delegate: Bar {
-                        leftModules: v1.modelData["leftModules"]
-                        rightModules: v1.modelData["rightModules"]
-                        fillWidth: v1.modelData["width"] == undefined
-                        implicitWidth: !!v1.modelData["width"] ? v1.modelData["width"] : implicitWidth
-                        topOfScreen: v1.modelData["position"] == "top"
+                        required property var modelData
+                        screen: v2.modelData
+                        leftModules: modelData["leftModules"]
+                        rightModules: modelData["rightModules"]
+                        fillWidth: modelData["width"] == undefined
+                        implicitWidth: !!modelData["width"] ? modelData["width"] : implicitWidth
+                        topOfScreen: modelData["position"] == "top"
                     }
                 }
             }
-
             Variants {
                 property var coreAsyncModules: ["PKAgent", "NotifyDaemon", "OSD", "IdleManager"]
                 model: coreAsyncModules
-                delegate: Loader {
+                delegate: LazyLoader {
                     required property string modelData
                     source: Quickshell.shellPath("rootmodules/" + modelData + ".qml")
-                    asynchronous: true
-                    active: true
+                    loading: true
                 }
             }
         }

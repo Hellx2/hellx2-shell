@@ -17,7 +17,7 @@ Scope {
     property int osd: 0
     property var currentBrightness: 50
 
-    property MprisPlayer activePlayer: Mpris.players.values.find((x) => x.canPlay);
+    property MprisPlayer activePlayer: Mpris.players.values.find((x) => x.canPlay) ?? null;
 
     IpcHandler {
         function playPause() {

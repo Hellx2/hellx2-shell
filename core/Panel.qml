@@ -12,7 +12,7 @@ PanelWindow {
 
     Component.onCompleted: focusScope.forceActiveFocus()
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
-    WlrLayershell.exclusionMode: root.ignoreExclusion ? ExclusionMode.Ignore : ExclusionMode.Normal
+    WlrLayershell.exclusionMode: ignoreExclusion ? ExclusionMode.Ignore : ExclusionMode.Auto
     WlrLayershell.layer: WlrLayer.Overlay
 
     implicitHeight: 400
